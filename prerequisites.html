@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glass OS - START HERE</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.62;color:#111827;background:#fff;max-width:820px;margin:0 auto;padding:24px 20px 80px}
+html.dark body{background:#0d1117;color:#e6edf3}
+h1{font-size:29px;margin:8px 0 4px;letter-spacing:-.02em}
+h2{font-size:18px;margin:32px 0 8px;padding-top:14px;border-top:1px solid #e5e7eb}
+html.dark h2{border-color:#30363d}
+p{margin:9px 0}
+.lede{color:#4b5563}
+html.dark .lede{color:#9ca3af}
+.bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;font-weight:500;margin-bottom:14px;align-items:center}
+button{font:inherit;font-size:12px;padding:7px 13px;border-radius:999px;border:1px solid #d1d5db;background:#f9fafb;color:#111827;cursor:pointer}
+html.dark button{background:#21262d;border-color:#30363d;color:#e6edf3}
+.map{border:1px solid #e5e7eb;border-radius:12px;padding:14px 16px;margin:16px 0;background:#f9fafb}
+html.dark .map{background:#161b22;border-color:#30363d}
+.map ol{margin:6px 0 0;padding-left:22px}
+.map li{margin:7px 0;font-size:13.5px}
+.map b{font-weight:600}
+table{width:100%;border-collapse:collapse;margin:11px 0;font-size:13px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:#6b7280;font-weight:500;border-bottom:1px solid #d1d5db;padding:6px 8px}
+td{border-bottom:1px solid #e5e7eb;padding:6px 8px;vertical-align:top}
+html.dark td{border-color:#21262d}html.dark th{border-color:#30363d}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:#f3f4f6;padding:1px 5px;border-radius:4px}
+html.dark code{background:#21262d}
+pre{background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:12px 14px;overflow-x:auto}
+html.dark pre{background:#161b22;border-color:#30363d}
+pre code{background:none;padding:0;font-size:11.5px;line-height:1.55;white-space:pre}
+ul,ol{padding-left:22px;margin:9px 0}
+li{margin:5px 0}
+.rule{font-size:13px;border-left:3px solid #2f5bff;padding-left:11px;color:#4b5563;margin:11px 0}
+html.dark .rule{color:#9ca3af}
+.warn{border:1px solid #e5e7eb;border-left:3px solid #dc2626;border-radius:0 10px 10px 0;padding:11px 15px;margin:16px 0;background:#fef7f7}
+html.dark .warn{background:#1c1416;border-color:#30363d;border-left-color:#dc2626}
+.done{border:1px solid #e5e7eb;border-left:3px solid #16a34a;border-radius:0 10px 10px 0;padding:11px 15px;margin:16px 0;background:#f4fbf6}
+html.dark .done{background:#101b14;border-color:#30363d;border-left-color:#16a34a}
+.foot{margin-top:34px;padding-top:16px;border-top:1px solid #e5e7eb;font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="bar"><span>Glass OS - start here</span><span><button id="mode">Dark / light</button><button id="dl">Save a copy</button></span></div>
+
+<h1>Start here</h1>
+<p class="lede">One page to hold the set together: the file order, the ten-minute smoke test after every install, and the last small details. Read this first, then work through the files in the order below.</p>
+
+<div class="map"><b>The files, in order</b>
+<ol>
+<li><b>glass-os-guide.html</b> - the build. Phases 0 to 12. Everything you make comes from here.</li>
+<li><b>glass-os-supplement.html</b> - read S1 before your first install, then S3, S5 and S6 as you reach those phases.</li>
+<li><b>glass-os-part3.html</b> - editor tour (T1), resource names (T2), wallpaper survivability (T4), the reduced first release (T12).</li>
+<li><b>glass-os-part4.html</b> - scale (U1), px versus dp (U3), bootloops (U7), store rules (U9).</li>
+<li><b>this file</b> - smoke test, widgets, key loss, dual space, tablets, delisting, definition of done.</li>
+</ol></div>
+
+<div class="warn"><b>Do not skip the smoke test.</b> A theme that installs is not a theme that works. Ten minutes after every install, before you build anything else.</div>
+
+<h2>First 10 minutes after every install</h2>
+<ol>
+<li>Lock and unlock twice. Any lag or blank frame is a red flag.</li>
+<li>Pull the shade fully, hold 5 s, close. Corners and scrim.</li>
+<li>Open Control Center, toggle two tiles, close.</li>
+<li>Open Settings, scroll to the bottom, back out.</li>
+<li>Open Recents, swipe two cards away.</li>
+<li>Rotate to landscape, open the shade, rotate back.</li>
+<li>Set the busiest wallpaper you own, repeat 2 and 3.</li>
+<li>Switch to dark mode, repeat 2 and 3.</li>
+<li>Reboot. Theme must survive and the UI must come up clean.</li>
+<li>Apply a stock theme, confirm a clean revert. Reapply yours.</li>
+</ol>
+<p class="rule">Any failure: stop building, fix it now. A defect that survives three builds is a defect that ships.</p>
+
+<h2>Widget layout skeleton</h2>
+<p>Widgets are their own part with their own manifest and a cell-based root. Keep the card taller than the content so 200% font scale cannot clip.</p>
+<pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;Widget version="1" uiVersion="3" cellWidth="4" cellHeight="2"
+        screenWidth="1080" screenHeight="600"&gt;
+  &lt;Var name="card_alpha" expression="0.16" type="number"/&gt;
+  &lt;Image x="0" y="0" w="1080" h="600" src="widget_card.9.png" alpha="@card_alpha"/&gt;
+  &lt;Image x="0" y="0" w="1080" h="3" src="rim_top.png"/&gt;
+  &lt;Text x="48" y="120" size="132" color="#0B1220" src="digits/" format="HH:mm"/&gt;
+  &lt;Text x="50" y="290" size="30" color="#45506B" src="days/" format="EEEE, d MMMM"/&gt;
+&lt;/Widget&gt;</code></pre>
+<ul>
+<li>One layout per cell size, plus a matching preview PNG for the picker.</li>
+<li>Export at 2x the cell size, the launcher scales down.</li>
+<li>Widgets sit on arbitrary wallpaper: same scrim floor as a card (part 3, T4).</li>
+<li>No text shadows - the launcher composites them badly.</li>
+</ul>
+
+<h2>Signing key: where it lives, and losing it</h2>
+<ul>
+<li>The editor generates a keystore on your first sign, in its user profile - not in the project.</li>
+<li><b>Copy it into the project backup on day one.</b> Without it you cannot update your own listing; the store sees a new author.</li>
+<li>If it is already lost and the theme is unpublished: start a new project with a new key, no harm done.</li>
+<li>If it is lost and the theme is live: publish a fresh listing under a v2 name, tell buyers in the old one, and ask support to retire the old.</li>
+<li>Never move the project to another PC without the keystore. Signing will fail, or worse, silently produce an unupdateable build.</li>
+</ul>
+
+<h2>Dual apps, Second space, work profile</h2>
+<ul>
+<li>Themes apply per user. Second space and a work profile each have their own Themes state.</li>
+<li>Apply the theme separately in each space, or the look is inconsistent the moment the user switches.</li>
+<li>Dual apps inherit the main space's resources - verify one dual app's icon and title bar after applying.</li>
+<li>Test the switch itself: a theme that crashes the space switch is a common late bug.</li>
+</ul>
+
+<h2>Tablets and other form factors</h2>
+<ul>
+<li>Global tablets hide the Themes app entirely - the theme still applies through the Shizuku tools on some builds, and not at all on others. Say which in the listing.</li>
+<li>Landscape-first devices need the shade and CC checked at 16:10 and 4:3.</li>
+<li>Add <code>drawable-xxxhdpi</code> only for tablets; never scale a phone export up.</li>
+<li>Declare tablet support only after one real tablet pass.</li>
+</ul>
+
+<h2>Editor install friction</h2>
+<ul>
+<li><b>Windows:</b> SmartScreen flags the zip and the exe - More info, Run anyway. Unblock the zip before extracting or the exe stays blocked.</li>
+<li><b>macOS:</b> Gatekeeper blocks the app - right-click, Open, then Open again. If it still refuses, <code>xattr -dr com.apple.quarantine /Applications/XiaomiThemeEditor.app</code>.</li>
+<li>Antivirus may quarantine the signing step. Allow the editor's working folder.</li>
+</ul>
+
+<h2>Notification stress spec</h2>
+<p>Test with volume, not with three notifications:</p>
+<ul>
+<li>25 notifications, three of them grouped into a stack.</li>
+<li>One media player card and one active download.</li>
+<li>Clear-all visible at the top and bottom of the list.</li>
+<li>Expand a group, collapse it, swipe one away, clear the rest.</li>
+<li>Repeat in dark mode with the busiest wallpaper.</li>
+</ul>
+
+<h2>If review keeps refusing you</h2>
+<ol>
+<li>Read the note literally and fix only what it names.</li>
+<li>Do not re-upload the same build with a bumped version - it is rejected on sight.</li>
+<li>If the reason is "preview mismatch", re-shoot all six from the installed build, not just the one.</li>
+<li>If it is "assets", re-export every wallpaper and icon from your own masters.</li>
+<li>If it is unclear after two rounds, use the designer support channel and ask for the specific rule.</li>
+<li>Three refusals on the same point means your interpretation is wrong, not the reviewer.</li>
+</ol>
+
+<h2>Definition of done</h2>
+<div class="done">Stop here. Ship it.
+<ul>
+<li>Both skins complete for every shipped module.</li>
+<li>Ten of ten hostile wallpapers pass (part 3, T4).</li>
+<li>All 56 QA checks pass (main guide, Appendix C).</li>
+<li>Smoke test passes after a fresh install and after a reboot.</li>
+<li>RTL, 130% font, 200% zoom all pass.</li>
+<li>Previews re-shot from the installed build.</li>
+<li>CREDITS.txt complete, keystore backed up, version bumped, changelog written.</li>
+</ul></div>
+<p>If a module is still rough and everything above passes, ship without it. A theme that is 80% finished and installs beats one that is 95% finished and never leaves your PC.</p>
+
+<div class="foot">Glass OS - start here. Five files total. <a href="#top">Back to top</a></div>
+
+<script>
+(function(){
+  if(localStorage.getItem('gsh_dark')==='1'){document.documentElement.classList.add('dark')}
+  document.getElementById('mode').onclick=function(){document.documentElement.classList.toggle('dark');localStorage.setItem('gsh_dark',document.documentElement.classList.contains('dark')?'1':'0')};
+  document.getElementById('dl').onclick=function(){var h='<!doctype html>\n'+document.documentElement.outerHTML;var a=document.createElement('a'),b=new Blob([h],{type:'text/html'}),u=URL.createObjectURL(b);a.href=u;a.download='glass-os-start-here.html';a.click();URL.revokeObjectURL(u)};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glass OS - supplement: rollback, keys, MAML plumbing, shortcuts</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.62;color:#111827;background:#fff;max-width:820px;margin:0 auto;padding:24px 20px 80px}
+html.dark body{background:#0d1117;color:#e6edf3}
+h1{font-size:29px;margin:8px 0 4px;letter-spacing:-.02em}
+h2{font-size:19px;margin:34px 0 8px;padding-top:15px;border-top:1px solid #e5e7eb}
+html.dark h2{border-color:#30363d}
+h3{font-size:15px;margin:20px 0 6px}
+p{margin:9px 0}
+.lede{color:#4b5563}
+html.dark .lede{color:#9ca3af}
+.goal{font-size:13px;color:#4b5563;background:#f3f4f6;border-left:3px solid #2f5bff;padding:7px 11px;border-radius:0 6px 6px 0}
+html.dark .goal{background:#161b22;color:#9ca3af}
+.bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;font-weight:500;margin-bottom:14px;align-items:center}
+button{font:inherit;font-size:12px;padding:7px 13px;border-radius:999px;border:1px solid #d1d5db;background:#f9fafb;color:#111827;cursor:pointer}
+html.dark button{background:#21262d;border-color:#30363d;color:#e6edf3}
+.toc{border:1px solid #e5e7eb;border-radius:12px;padding:12px 16px;margin:16px 0;background:#f9fafb;font-size:13.5px}
+html.dark .toc{background:#161b22;border-color:#30363d}
+.toc ol{margin:0;padding-left:20px}
+a{color:#2f5bff}
+html.dark a{color:#9cb4ff}
+.warn{border:1px solid #e5e7eb;border-left:3px solid #dc2626;border-radius:0 10px 10px 0;padding:11px 15px;margin:16px 0;background:#fef7f7}
+html.dark .warn{background:#1c1416;border-color:#30363d;border-left-color:#dc2626}
+table{width:100%;border-collapse:collapse;margin:11px 0;font-size:13px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:#6b7280;font-weight:500;border-bottom:1px solid #d1d5db;padding:6px 8px}
+td{border-bottom:1px solid #e5e7eb;padding:6px 8px;vertical-align:top}
+html.dark td{border-color:#21262d}html.dark th{border-color:#30363d}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:#f3f4f6;padding:1px 5px;border-radius:4px}
+html.dark code{background:#21262d}
+pre{background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:12px 14px;overflow-x:auto}
+html.dark pre{background:#161b22;border-color:#30363d}
+pre code{background:none;padding:0;font-size:11.5px;line-height:1.55;white-space:pre}
+ul,ol{padding-left:22px;margin:9px 0}
+li{margin:5px 0}
+.rule{font-size:13px;border-left:3px solid #2f5bff;padding-left:11px;color:#4b5563;margin:11px 0}
+html.dark .rule{color:#9ca3af}
+.dim{color:#6b7280}
+.tag{font-size:10px;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:4px;background:#fef3c7;color:#92400e;font-weight:500}
+html.dark .tag{background:#3a2d10;color:#fcd34d}
+.foot{margin-top:34px;padding-top:16px;border-top:1px solid #e5e7eb;font-size:12.5px}
+</style>
+</head>
+<body id="top">
+<div class="bar"><span>Glass OS - supplement</span><span><button id="mode">Dark / light</button><button id="dl">Save a copy</button></span></div>
+
+<h1>Supplement</h1>
+<p class="lede">The gaps the main guide leaves open: rollback before anything breaks, the real value-name catalogue, complete MAML plumbing, icon-pack conversion, density rules, adb one-liners, store limits, and the things that look themeable but are not. Read S1 and S2 before you install anything.</p>
+
+<div class="toc"><strong>Contents</strong>
+<ol>
+<li><a href="#s1">S1 - Rollback and safety net</a></li>
+<li><a href="#s2">S2 - Realistic six-session schedule</a></li>
+<li><a href="#s3">S3 - Value-name catalogue and how to confirm it</a></li>
+<li><a href="#s4">S4 - Density, sizes and what must be 9-patch</a></li>
+<li><a href="#s5">S5 - Complete MAML plumbing</a></li>
+<li><a href="#s6">S6 - Icon pack conversion (huge time saver)</a></li>
+<li><a href="#s7">S7 - desc.txt full syntax</a></li>
+<li><a href="#s8">S8 - fonts.xml full syntax</a></li>
+<li><a href="#s9">S9 - Audio naming the system expects</a></li>
+<li><a href="#s10">S10 - Store limits and field caps</a></li>
+<li><a href="#s11">S11 - Files that do nothing, skip them</a></li>
+<li><a href="#s12">S12 - Wrong assumptions</a></li>
+<li><a href="#s13">S13 - adb one-liners</a></li>
+<li><a href="#s14">S14 - Where the editor keeps things</a></li>
+<li><a href="#s15">S15 - When the UI breaks or bootloops</a></li>
+<li><a href="#s16">S16 - Second device and emulator</a></li>
+</ol></div>
+
+<div class="warn"><b>Do S1 today.</b> Every one of these steps is 30 seconds and they are what separates "revert in two minutes" from "factory reset at midnight".</div>
+
+<h2 id="s1">S1 - Rollback and safety net</h2>
+<p class="goal">Time 10 min. Do this before your first install.</p>
+<ol>
+<li><b>Save the stock theme as a backup.</b> Themes - profile - Settings - Backup. Copy the resulting <code>.bak</code> to the PC, not just the phone.</li>
+<li><b>Download a known-good free store theme</b> and keep it in your list. If yours misbehaves, applying any store theme is the fastest clean exit.</li>
+<li><b>Screenshot your current theme settings</b>: wallpaper, icons, font, always-on, lock style. You cannot remember them later.</li>
+<li><b>Note the exact stock values</b> of anything you change so a revert is mechanical.</li>
+<li><b>Keep the stock recovery path ready:</b> Settings - Apps - Themes - Storage - <em>Clear data</em> returns the Themes app to defaults without touching your files.</li>
+<li><b>Do not uninstall the Themes app.</b> Without it you cannot apply anything back.</li>
+</ol>
+<h3>Revert order, fastest first</h3>
+<ol>
+<li>Apply any stock or store theme.</li>
+<li>Themes - Customize - reset each part individually.</li>
+<li>Settings - Apps - Themes - Clear data.</li>
+<li>Uninstall the Themes app's updates if the UI itself is broken.</li>
+<li>Reboot. The ROM falls back to default assets when the applied theme fails to load.</li>
+<li>Safe mode (hold Volume Down during boot on HyperOS) disables third-party interference.</li>
+<li>Recovery - Wipe cache. Themes live in <code>/data</code>, so a cache wipe is safe and often enough.</li>
+<li>Last resort: factory reset. The theme lives in <code>/sdcard/MIUI/theme</code> and survives on internal storage if you do not format it.</li>
+</ol>
+<p class="rule">A theme can never hard-brick the phone. Worst case is a UI that fails to draw, and a reboot drops you to stock assets.</p>
+
+<h2 id="s2">S2 - Realistic schedule</h2>
+<p>The 14-20 h estimate is honest but useless without shape. Six sessions, each ending on something that installs and reverts.</p>
+<table><tr><th>Session</th><th>Work</th><th>End state</th></tr>
+<tr><td>1, 3 h</td><td>Phase 0, 1, 2</td><td>Tokens and wallpapers done, nothing installed yet</td></tr>
+<tr><td>2, 3 h</td><td>Phase 3, 4.1-4.3</td><td>Skeleton applies; status bar and shade live</td></tr>
+<tr><td>3, 4 h</td><td>Phase 4.4-4.7, 5</td><td>Full System UI and apps, both skins</td></tr>
+<tr><td>4, 4 h</td><td>Phase 6, 7</td><td>Lockscreen, AOD, icons</td></tr>
+<tr><td>5, 3 h</td><td>Phase 8, 9, 10</td><td>Finishing layer, previews, full QA</td></tr>
+<tr><td>6, 2 h</td><td>Fixes from QA, Phase 11</td><td>Submitted</td></tr></table>
+<p class="rule">Never end a session with a half-exported module. Zip and install what is finished, even if the rest is empty.</p>
+
+<h2 id="s3">S3 - Value-name catalogue and how to confirm it</h2>
+<p class="goal">The main guide says "copy names from a reference theme". Here is the map of families to look for, so you know what you are hunting.</p>
+<p><span class="tag">confirm on your build</span> Prefixes and naming have shifted across HyperOS versions. Treat these as search terms, not gospel.</p>
+<table><tr><th>Module</th><th>Families to search in its theme_values.xml</th></tr>
+<tr><td>com.android.systemui</td><td><code>*_text_color*</code>, <code>*_bg*</code>, <code>*_panel*</code>, <code>qs_*</code>, <code>notification_*</code>, <code>status_bar_*</code>, <code>*_blur*</code>, <code>*_alpha*</code>, <code>*_radius*</code>, <code>*_height*</code></td></tr>
+<tr><td>com.android.settings</td><td><code>*_bg*</code>, <code>*_card*</code>, <code>*_divider*</code>, <code>switch_*</code>, <code>seekbar_*</code>, <code>title_*</code>, <code>summary_*</code></td></tr>
+<tr><td>com.miui.home</td><td><code>dock_*</code>, <code>folder_*</code>, <code>drawer_*</code>, <code>search_*</code>, <code>indicator_*</code>, <code>widget_*</code>, <code>icon_*</code></td></tr>
+<tr><td>com.android.mms</td><td><code>bubble_*</code>, <code>*_sent*</code>, <code>*_received*</code>, <code>mms_*</code></td></tr>
+<tr><td>com.android.incallui</td><td><code>incall_*</code>, <code>*_accept*</code>, <code>*_decline*</code>, <code>*_avatar*</code></td></tr>
+</table>
+<h3>Confirm in five minutes</h3>
+<ol>
+<li>Open the reference theme's <code>theme_values.xml</code> for that module.</li>
+<li>Ctrl+F a family prefix, e.g. <code>notification</code>.</li>
+<li>Copy every matching <code>&lt;color&gt;</code>, <code>&lt;dimen&gt;</code> and <code>&lt;drawable&gt;</code> line into your file and change only the value.</li>
+<li>Install. Whatever visibly changed is a live key; whatever did not, delete.</li>
+<li>Keep the confirmed list in <code>_master/CONFIRMED_KEYS.txt</code>. That file is your real documentation.</li>
+</ol>
+<p class="rule">Never invent a key name from a pattern. A guessed key is silently ignored and you will spend an hour blaming your PNG.</p>
+<h3>Key types and the syntax each needs</h3>
+<pre><code>&lt;color name="x"&gt;#AARRGGBB&lt;/color&gt;
+&lt;dimen name="x"&gt;28dp&lt;/dimen&gt;
+&lt;bool name="x"&gt;true&lt;/bool&gt;
+&lt;integer name="x"&gt;24&lt;/integer&gt;
+&lt;drawable name="x"&gt;file_name.9.png&lt;/drawable&gt;
+&lt;string name="x"&gt;text&lt;/string&gt;</code></pre>
+<p>Colors take ARGB, so <code>#33FFFFFF</code> is 20% white. Using the wrong type on a name is another silent failure.</p>
+
+<h2 id="s4">S4 - Density, sizes and what must be 9-patch</h2>
+<p>Xiaomi themes target <code>res/drawable-xxhdpi</code> as the base bucket and the system scales down for smaller screens. Ship that bucket and nothing else.</p>
+<table><tr><th>Bucket</th><th>Scale</th><th>When</th></tr>
+<tr><td>drawable-xxhdpi</td><td>3x</td><td>always - your only export target</td></tr>
+<tr><td>drawable-xxxhdpi</td><td>4x</td><td>optional, only for tablets or 4x panels</td></tr>
+<tr><td>drawable-xhdpi</td><td>2x</td><td>only if you support very old low-DPI devices</td></tr></table>
+<h3>Must be 9-patch</h3>
+<p>Anything that stretches: panels, sheets, cards, rows, tracks, docks, dividers, bubbles, menu backgrounds.</p>
+<h3>Must be plain PNG</h3>
+<p>Anything with fixed geometry: icons, glyphs, thumbs, toggles, page dots, album art corners, the fingerprint icon, animation frames.</p>
+<p class="rule">A 9-patch on a fixed-geometry element distorts it. A plain PNG on a stretchable element tears. The filename must end <code>.9.png</code> and the markers must exist - renaming alone does nothing.</p>
+
+<h2 id="s5">S5 - Complete MAML plumbing</h2>
+<p class="goal">The main guide gave the layout. Here are the two files it needs to run, plus the token and expression rules.</p>
+
+<h3>5.1 lockscreen/manifest.xml</h3>
+<pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;Lockscreen version="1" uiVersion="3" screenWidth="1080" screenHeight="2400"&gt;
+  &lt;Wallpaper src="wallpaper.png"/&gt;
+  &lt;Preview src="preview.png"/&gt;
+  &lt;Advance src="advance/lockscreen.xml"/&gt;
+  &lt;TimeFormat&gt;HH:mm&lt;/TimeFormat&gt;
+&lt;/Lockscreen&gt;</code></pre>
+
+<h3>5.2 advance/manifest.xml</h3>
+<pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;Advance version="1"&gt;
+  &lt;Lockscreen src="lockscreen.xml"/&gt;
+  &lt;Var src="var.xml"/&gt;
+  &lt;Res dir="res"/&gt;
+&lt;/Advance&gt;</code></pre>
+
+<h3>5.3 var.xml</h3>
+<pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;Vars&gt;
+  &lt;Var name="card_alpha" expression="0.55" type="number"/&gt;
+  &lt;Var name="text_primary" expression="#0B1220" type="string"/&gt;
+  &lt;Var name="text_muted" expression="#45506B" type="string"/&gt;
+  &lt;Var name="accent" expression="#2F5BFF" type="string"/&gt;
+  &lt;Var name="is_charging" expression="#charging" type="number"/&gt;
+&lt;/Vars&gt;</code></pre>
+
+<h3>5.4 Time and date tokens</h3>
+<table><tr><th>Token</th><th>Output</th></tr>
+<tr><td>HH</td><td>24-hour, zero padded</td></tr>
+<tr><td>H</td><td>24-hour, unpadded</td></tr>
+<tr><td>hh</td><td>12-hour, zero padded</td></tr>
+<tr><td>mm / ss</td><td>minutes / seconds</td></tr>
+<tr><td>a</td><td>AM / PM</td></tr>
+<tr><td>EEEE</td><td>full weekday</td></tr>
+<tr><td>d MMMM</td><td>day and full month</td></tr>
+<tr><td>M/d</td><td>numeric short date</td></tr></table>
+<p>For a 12-hour clock set the format to <code>hh:mm</code> and add the <code>a</code> token as a separate small Text - it will not follow the hour automatically.</p>
+
+<h3>5.5 Expressions</h3>
+<ul>
+<li>Bind with <code>@name</code>; the engine evaluates on change.</li>
+<li>Conditionals: <code>@if(is_charging, 1, 0.55)</code>.</li>
+<li>Arithmetic: <code>@(base_alpha * 0.8)</code>.</li>
+<li>Never nest deeper than three calls - debugging gets impossible.</li>
+<li>Quote strings, leave numbers bare.</li>
+</ul>
+
+<h3>5.6 Digit set export</h3>
+<p>Folder <code>res/drawable-xxhdpi/digits/</code> containing <code>0.png</code> to <code>9.png</code>, <code>colon.png</code> and <code>dim.png</code>. Each 150 x 180, same baseline, glyph optically centered, no shadow. Export from one layer comp or the clock will wobble between digits.</p>
+
+<h2 id="s6">S6 - Icon pack conversion</h2>
+<p>Building 200 icons by hand is a week. Convert instead:</p>
+<ol>
+<li>Download an icon pack in ADW / Nova format, or a plain zip of PNGs named by package.</li>
+<li>Open MTZ Studio's Convert tab (or ChaoMe's icon importer).</li>
+<li>Load the pack. Pick output size 192 and shape squircle.</li>
+<li>Restrict to apps installed on the phone, so the theme does not balloon.</li>
+<li>Convert to an MTZ icons part, then open it as the base of your icons module.</li>
+<li>Redraw the 20-30 icons you actually care about in your glass recipe and drop them over the converted set.</li>
+</ol>
+<p class="rule">Check the license before converting. Many free packs are CC-BY - credit the author in <code>designerInfo</code> and in <code>CREDITS.txt</code>.</p>
+
+<h2 id="s7">S7 - desc.txt full syntax</h2>
+<pre><code>1080 2400 30
+p 1 0 part0
+c 1 0 part1
+p 0 0 part2</code></pre>
+<table><tr><th>Column</th><th>Meaning</th></tr>
+<tr><td>1080 2400 30</td><td>width, height, fps</td></tr>
+<tr><td>p / c</td><td><code>p</code> pauses before looping the part, <code>c</code> continues straight into the next part</td></tr>
+<tr><td>1 / 0</td><td>loop count, then pause in frames</td></tr>
+<tr><td>partN</td><td>folder with numbered frames</td></tr></table>
+<p>Use <code>p</code> for the intro, <code>c</code> for a seamless middle, and a final part with loop count <code>0</code> for a hold on the last frame. Frames are 0001.png upward, zero padded, no gaps.</p>
+
+<h2 id="s8">S8 - fonts.xml full syntax</h2>
+<pre><code>&lt;families&gt;
+  &lt;family name="sans-serif"&gt;
+    &lt;font weight="400" style="normal"&gt;GlassSans-Regular.ttf&lt;/font&gt;
+    &lt;font weight="500" style="normal"&gt;GlassSans-Medium.ttf&lt;/font&gt;
+    &lt;font weight="600" style="normal"&gt;GlassSans-Medium.ttf&lt;/font&gt;
+  &lt;/family&gt;
+  &lt;family name="sans-serif-medium"&gt;
+    &lt;font weight="500" style="normal"&gt;GlassSans-Medium.ttf&lt;/font&gt;
+  &lt;/family&gt;
+&lt;/families&gt;</code></pre>
+<ul>
+<li>Reuse the medium file for weight 600 rather than shipping a third cut - it prevents synthetic bold.</li>
+<li>Declare <code>sans-serif-medium</code> explicitly; HyperOS asks for it by name in headings.</li>
+<li>Test Settings, the clock app and the notification shade before shipping; those three expose fallback bugs fastest.</li>
+<li>If a glyph is missing the system substitutes silently and the text looks mixed. Check with an accented-character string.</li>
+</ul>
+
+<h2 id="s9">S9 - Audio naming the system expects</h2>
+<pre><code>audio/ringtones/Glass Bell.ogg
+audio/alarms/Glass Dawn.ogg
+audio/notifications/Glass Pop.ogg</code></pre>
+<ul>
+<li>The filename minus extension becomes the label in Settings - keep it human readable, 30 chars max.</li>
+<li>Lowercase folders exactly: <code>ringtones</code>, <code>alarms</code>, <code>notifications</code>.</li>
+<li>Spaces are allowed; slashes and colons are not.</li>
+<li>Never reuse a stock filename unless you intend to override that stock sound.</li>
+</ul>
+
+<h2 id="s10">S10 - Store limits and field caps</h2>
+<p><span class="tag">verify in the upload form</span> Xiaomi changes these without notice; the form shows the live limits and rejects before upload.</p>
+<table><tr><th>Field</th><th>Practical limit</th></tr>
+<tr><td>title</td><td>30 chars</td></tr>
+<tr><td>designerInfo</td><td>120 chars, one sentence</td></tr>
+<tr><td>brief</td><td>300 chars, keywords in the first 80</td></tr>
+<tr><td>preview image</td><td>under 800 KB each</td></tr>
+<tr><td>package</td><td>keep under 100 MB; large packs slow install on low-RAM devices</td></tr>
+<tr><td>screenshots</td><td>six, 1080 x 1920</td></tr></table>
+<p>Paid themes need a support address and tax details before the first payout. Free themes still need the designer agreement accepted.</p>
+
+<h2 id="s11">S11 - Files that do nothing, skip them</h2>
+<p>These get copied between themes and change nothing on current HyperOS. Do not spend time on them.</p>
+<ul>
+<li>Camera UI art - the camera app is essentially unthemed.</li>
+<li>App names and labels - only the package's own resources change those.</li>
+<li>Third-party app internals - WhatsApp, Chrome and Instagram ignore your theme.</li>
+<li>Blur sliders in modules the ROM does not read.</li>
+<li>Status bar height beyond ±4 dp - the layout clamps it.</li>
+<li>Most <code>com.android.thememanager</code> art - the store is server-driven.</li>
+<li>Boot sound on most regional builds.</li>
+</ul>
+
+<h2 id="s12">S12 - Wrong assumptions</h2>
+<table><tr><th>Assumption</th><th>Reality</th></tr>
+<tr><td>"A theme can add blur"</td><td>Only where the ROM already blurs. Everywhere else it is baked into pixels.</td></tr>
+<tr><td>"Glass is transparent, so alpha is enough"</td><td>Without a rim and a shadow, transparency reads as a hole.</td></tr>
+<tr><td>"More transparency looks better"</td><td>Past 0.45 light the text starts failing AA.</td></tr>
+<tr><td>"It works on my phone, it ships"</td><td>Font scale, DPI and wallpaper vary per user. Test the matrix.</td></tr>
+<tr><td>"Signing is optional"</td><td>Unsigned builds half-apply on newer Themes versions.</td></tr>
+<tr><td>"Stock assets are free to reuse"</td><td>They are licensed to Xiaomi. Original work is what gets approved.</td></tr>
+<tr><td>"One icon set covers every app"</td><td>Only the mask trio covers strangers, and only acceptably.</td></tr>
+</table>
+
+<h2 id="s13">S13 - adb one-liners</h2>
+<pre><code># force dark mode on / off / auto
+adb shell cmd uimode night yes
+adb shell cmd uimode night no
+adb shell cmd uimode night auto
+
+# font scale 0.85 to 1.30
+adb shell settings put system font_scale 1.30
+
+# density, for the small-screen pass (reset with the stock value)
+adb shell wm density 420
+
+# confirm the theme actually applied
+adb shell dumpsys activity | findstr -i theme
+
+# pull the applied theme package for inspection
+adb pull /sdcard/MIUI/theme/.data/ .
+
+# clean theme cache after a bad apply
+adb shell pm clear com.android.thememanager</code></pre>
+<p class="rule">Reset density to <code>wm density reset</code> afterwards or the launcher grid stays wrong.</p>
+
+<h2 id="s14">S14 - Where the editor keeps things</h2>
+<ul>
+<li>Project folder: wherever you opened it. It is a plain directory - back it up like code.</li>
+<li>Build output: <code>/output</code> inside the project, one MTZ per build.</li>
+<li>Signing material: the editor generates a keystore on first sign and stores it in its user profile. Copy it to your project backup - losing it means the store treats updates as a new theme.</li>
+<li>Preview pane: renders from the project folder live. A change that does not appear in preview is a wrong filename, not a broken editor.</li>
+<li>Asset browser: shows only files the editor recognises. If a file is missing there, it is in the wrong folder or mis-cased.</li>
+</ul>
+
+<h2 id="s15">S15 - When the UI breaks or bootloops</h2>
+<ol>
+<li>Wait 60 s. Most failed applies recover on their own.</li>
+<li>Force reboot: hold Power 12 s.</li>
+<li>Booted but unusable: Safe mode via Volume Down during boot, then apply a stock theme.</li>
+<li>Shade or launcher crashes only: Settings - Apps - Themes - Clear data, reboot.</li>
+<li>Cannot reach Settings: <code>adb shell pm clear com.android.thememanager</code> from the PC.</li>
+<li>Recovery - Wipe cache partition. Safe, and clears stale compiled resources.</li>
+<li>Nothing works: factory reset. Do not format internal storage and the theme files survive.</li>
+</ol>
+<p class="rule">If a build bootloops twice, revert one module at a time by deleting its folder and rebuilding until it boots. That is faster than reading logs.</p>
+
+<h2 id="s16">S16 - Second device and emulator</h2>
+<ul>
+<li>Use a cheap real Redmi for the low-RAM and low-DPI pass. It exposes oversized PNGs and missing density buckets immediately.</li>
+<li>Do not rely on the Android emulator - it has no Themes app, so you can only inspect assets, never apply them.</li>
+<li>Before publishing, test one non-Xiaomi-15 device of a different aspect ratio. Anchors and stretch regions break there first.</li>
+</ul>
+
+<div class="foot">Glass OS supplement - read S1 first, keep it beside the main guide. <a href="#top">Back to top</a></div>
+
+<script>
+(function(){
+  if(localStorage.getItem('gs_dark')==='1'){document.documentElement.classList.add('dark')}
+  document.getElementById('mode').onclick=function(){
+    document.documentElement.classList.toggle('dark');
+    localStorage.setItem('gs_dark',document.documentElement.classList.contains('dark')?'1':'0');
+  };
+  document.getElementById('dl').onclick=function(){
+    var h='<!doctype html>\n'+document.documentElement.outerHTML;
+    var a=document.createElement('a'), b=new Blob([h],{type:'text/html'}), u=URL.createObjectURL(b);
+    a.href=u; a.download='glass-os-supplement.html'; a.click(); URL.revokeObjectURL(u);
+  };
+})();
+</script>
+</body>
+</html>

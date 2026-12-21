@@ -1,0 +1,881 @@
+Put your HTML text here<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glass OS - complete theme build guide</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.62;color:#111827;background:#fff;max-width:820px;margin:0 auto;padding:24px 20px 80px}
+html.dark body{background:#0d1117;color:#e6edf3}
+h1{font-size:32px;margin:10px 0 4px;letter-spacing:-.02em}
+h2{font-size:20px;margin:38px 0 8px;padding-top:16px;border-top:1px solid #e5e7eb}
+html.dark h2{border-color:#30363d}
+h3{font-size:15.5px;margin:22px 0 6px}
+p{margin:9px 0}
+.lede{color:#4b5563;font-size:15px}
+html.dark .lede{color:#9ca3af}
+.goal{font-size:13px;color:#4b5563;background:#f3f4f6;border-left:3px solid #2f5bff;padding:7px 11px;border-radius:0 6px 6px 0}
+html.dark .goal{background:#161b22;color:#9ca3af}
+.bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;font-weight:500;margin-bottom:8px;align-items:center}
+button{font:inherit;font-size:12px;padding:7px 13px;border-radius:999px;border:1px solid #d1d5db;background:#f9fafb;color:#111827;cursor:pointer}
+html.dark button{background:#21262d;border-color:#30363d;color:#e6edf3}
+.prog{height:5px;border-radius:99px;background:#e5e7eb;overflow:hidden}
+html.dark .prog{background:#21262d}
+.prog-f{height:100%;background:#2f5bff;width:0;transition:width .25s}
+.prog-l{display:flex;justify-content:space-between;font-size:11.5px;color:#6b7280;margin-top:5px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}
+.facts div{border:1px solid #e5e7eb;border-radius:10px;padding:9px 11px;background:#f9fafb}
+html.dark .facts div{background:#161b22;border-color:#30363d}
+.facts b{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:#6b7280;font-weight:500}
+.facts span{font-size:12.5px}
+.toc{border:1px solid #e5e7eb;border-radius:12px;padding:12px 16px;margin:18px 0;background:#f9fafb}
+html.dark .toc{background:#161b22;border-color:#30363d}
+.toc ol{margin:0;padding-left:20px;font-size:13.5px}
+a{color:#2f5bff}
+html.dark a{color:#9cb4ff}
+.warn{border:1px solid #e5e7eb;border-left:3px solid #dc2626;border-radius:0 10px 10px 0;padding:11px 15px;margin:18px 0;background:#fef7f7}
+html.dark .warn{background:#1c1416;border-color:#30363d;border-left-color:#dc2626}
+.warn ul{margin:6px 0 0;padding-left:18px;font-size:13.5px}
+table{width:100%;border-collapse:collapse;margin:11px 0;font-size:13px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:#6b7280;font-weight:500;border-bottom:1px solid #d1d5db;padding:6px 8px}
+td{border-bottom:1px solid #e5e7eb;padding:6px 8px;vertical-align:top}
+html.dark td{border-color:#21262d}html.dark th{border-color:#30363d}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:#f3f4f6;padding:1px 5px;border-radius:4px}
+html.dark code{background:#21262d}
+pre{background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:12px 14px;overflow-x:auto}
+html.dark pre{background:#161b22;border-color:#30363d}
+pre code{background:none;padding:0;font-size:11.5px;line-height:1.55;white-space:pre}
+ul,ol{padding-left:22px;margin:9px 0}
+li{margin:5px 0}
+.rule{font-size:13px;border-left:3px solid #2f5bff;padding-left:11px;color:#4b5563;margin:11px 0}
+html.dark .rule{color:#9ca3af}
+.chk{display:flex;gap:9px;font-size:13px;padding:6px 0;cursor:pointer;border-bottom:1px dashed #e5e7eb;align-items:flex-start}
+html.dark .chk{border-color:#21262d}
+.chk input{margin-top:4px;accent-color:#2f5bff}
+.chk.on span{text-decoration:line-through;color:#6b7280}
+.qa{columns:2;column-gap:26px;font-size:13px;padding-left:18px}
+.qa li{break-inside:avoid}
+.flt{width:100%;font:inherit;font-size:13.5px;padding:9px 12px;border-radius:8px;border:1px solid #d1d5db;background:#fff;color:#111827;margin-bottom:9px}
+html.dark .flt{background:#161b22;border-color:#30363d;color:#e6edf3}
+.dim{color:#6b7280}
+.foot{margin-top:36px;padding-top:16px;border-top:1px solid #e5e7eb;font-size:12.5px;display:flex;flex-direction:column;gap:6px}
+@media(max-width:560px){.facts{grid-template-columns:repeat(2,1fr)}.qa{columns:1}}
+@media print{.bar,.prog,.prog-l{display:none}body{max-width:none}}
+</style>
+</head>
+<body id="top">
+<div class="bar">
+  <span>Glass OS - complete theme build guide</span>
+  <span>
+    <button id="mode">Dark / light</button>
+    <button id="dl">Save a copy</button>
+    <button id="clr">Reset progress</button>
+  </span>
+</div>
+<div class="prog"><div class="prog-f" id="pf"></div></div>
+<div class="prog-l"><span id="pt">0 of 56 steps</span><span>saved in this browser</span></div>
+
+<h1>Glass OS</h1>
+<p class="lede">A complete, start-to-finish build guide for a glassmorphism theme for <strong>Xiaomi 15</strong> and every other HyperOS / MIUI device, with a matching <strong>light and dark</strong> skin. No gaps, no "figure it out later", no skipped steps.</p>
+
+<div class="facts">
+  <div><b>Read time</b><span>~55 min</span></div>
+  <div><b>Build time</b><span>14-20 h, 4-6 sessions</span></div>
+  <div><b>Skill</b><span>Intermediate</span></div>
+  <div><b>Cost</b><span>0, free tools</span></div>
+  <div><b>Devices</b><span>Xiaomi 15 / 14 / 13, POCO F6-F8, Redmi Note 13-15, Pad 6-8</span></div>
+  <div><b>OS</b><span>HyperOS 2.0-4.0, MIUI 12.5+</span></div>
+</div>
+
+<div class="toc"><strong>Contents</strong>
+<ol>
+<li><a href="#p0">Phase 0 - Setup, tools, ground rules</a></li>
+<li><a href="#p1">Phase 1 - Design system, light and dark tokens</a></li>
+<li><a href="#p2">Phase 2 - Wallpaper, backdrop, scrims</a></li>
+<li><a href="#p3">Phase 3 - Package skeleton and description.xml</a></li>
+<li><a href="#p4">Phase 4 - System UI: status bar, shade, Control Center</a></li>
+<li><a href="#p5">Phase 5 - Settings, launcher, app backgrounds</a></li>
+<li><a href="#p6">Phase 6 - Lockscreen and AOD</a></li>
+<li><a href="#p7">Phase 7 - Icons</a></li>
+<li><a href="#p8">Phase 8 - Fonts, sounds, boot animation</a></li>
+<li><a href="#p9">Phase 9 - Previews and metadata</a></li>
+<li><a href="#p10">Phase 10 - Build, sign, install, test</a></li>
+<li><a href="#p11">Phase 11 - Publishing</a></li>
+<li><a href="#p12">Phase 12 - Maintenance</a></li>
+<li><a href="#a1">Appendix A - 30 faults and fixes</a></li>
+<li><a href="#a2">Appendix B - File manifest</a></li>
+<li><a href="#a3">Appendix C - 56 QA checks</a></li>
+<li><a href="#a4">Appendix D - Blur and PNG recipes</a></li>
+<li><a href="#a5">Appendix E - Legal</a></li>
+<li><a href="#a6">Appendix F - Quick card</a></li>
+</ol></div>
+
+<div class="warn"><b>Four things to know first</b>
+<ul>
+<li><b>You cannot ship real blur.</b> Blur in a theme is a picture - translucent PNGs, scrims, gradients, plus whatever the ROM already applies. Glass is optics: alpha, rim light, shadow, grain, depth. That is why this guide is built on a layered PNG recipe, not a slider.</li>
+<li><b>Installing your own .mtz got harder.</b> Global Themes 3.0.6.8+ removed local import. Use ChaoMe or MTZ Studio through Shizuku, a China ROM, or the root module - Phase 10 gives all four routes.</li>
+<li><b>Unbought themes reset</b> after a few hours. Reapply, or use "keep theme". Not a bug in your work.</li>
+<li><b>Soft Light Glass is a system feature, not a theme.</b> Where it exists your work sits on top of it; where it does not, your baked glass carries the look. Design for both.</li>
+</ul></div>
+
+<h2 id="p0">Phase 0 - Setup, tools, ground rules</h2>
+<p class="goal">Goal: a working PC and phone pipeline plus a legal base. Time 90 min.</p>
+
+<h3>0.1 Hardware</h3>
+<ul>
+<li>Windows 10/11 x64 or macOS 13+ (Intel or Apple silicon). Linux only via Wine, unsupported.</li>
+<li>16 GB RAM, 20 GB free disk - the editor caches every asset.</li>
+<li>Your Xiaomi 15 as test device, plus one cheap Redmi for the low-DPI and low-RAM pass.</li>
+<li>A data USB cable, not charge-only.</li>
+</ul>
+
+<h3>0.2 Software, in this order</h3>
+<ol>
+<li><b>Xiaomi Theme Editor 2.0.5</b> - the only tool that signs and packs correctly. <a href="https://cdn.alsgp0.fds.api.mi-img.com/global-theme/editor/XiaomiThemeEditor_global/XiaomiThemeEditor_global__v2.0.5_win_x64.zip">Windows</a> / <a href="https://cdn.alsgp0.fds.api.mi-img.com/global-theme/editor/XiaomiThemeEditor_global/XiaomiThemeEditor_global__v2.0.5_mac_x64.zip">macOS Intel</a> / <a href="https://cdn.alsgp0.fds.api.mi-img.com/global-theme/editor/XiaomiThemeEditor_global/XiaomiThemeEditor_global__v2.0.5_mac_arm64.zip">macOS ARM</a>. Version list: <a href="https://github.com/bdhay/MIUI-HyperOS-Theme-Editor">bdhay/MIUI-HyperOS-Theme-Editor</a>. 2.0.5 is the HyperOS 3 build; 1.4.1 is too old for this project.</li>
+<li>Image editor with layer comps and batch export: Photoshop, Affinity Photo, or GIMP 3 + Export layers.</li>
+<li>7-Zip (PC) or Keka (Mac), set to <em>store</em>.</li>
+<li>Notepad++ or VS Code with the XML extension.</li>
+<li>Android Platform Tools, added to PATH.</li>
+<li>Shizuku (Play Store) - privileged bridge, no root.</li>
+<li>ChaoMe Theme Editor <em>or</em> HyperOS MTZ Studio - your installer.</li>
+<li>A nine-patch editor: PNG9 Studio or the one inside the Theme Editor.</li>
+<li>Optional: ImageMagick for the Phase 7 batch script.</li>
+</ol>
+
+<h3>0.3 Phone</h3>
+<ol>
+<li>Settings - About phone - tap <em>OS version</em> 7x - Developer options on.</li>
+<li>USB debugging on, Install via USB on.</li>
+<li>Settings - Apps - Themes - <b>screenshot the version</b>. It decides your install route.</li>
+<li>Local backup via Settings - About phone - Backup &amp; reset.</li>
+<li>Note your ROM: Global / EEA / India / China. China imports directly, Global needs Shizuku.</li>
+<li>Do not root unless already rooted.</li>
+</ol>
+
+<h3>0.4 Reference theme for value discovery</h3>
+<p>You copy key names and paths from a real glass theme, never its art. Free candidates: <em>Colorful 26</em>, <em>Super 26 Pro</em>, <em>HyperVN V2</em>, <em>FillDark02</em>.</p>
+<pre><code>adb shell pm list packages | findstr thememanager
+adb shell "run-as com.android.thememanager ls /data/data/com.android.thememanager/files/theme"</code></pre>
+<p>If run-as is refused, use Themes - profile - Settings - Backup, then copy the <code>.bak</code> out of <code>/sdcard/MIUI/theme/.data/</code> and unpack with 7-Zip. A .bak is a zip of zips, same layout as an MTZ. Keep every <code>theme_values.xml</code> beside you; that is the dictionary of what you may change.</p>
+
+<h3>0.5 Scaffold</h3>
+<pre><code># macOS / Linux
+mkdir -p GlassOS/{_master/{wallpaper,glass,icons,fonts,sounds,boot,preview},theme}
+
+# Windows PowerShell
+$r="GlassOS"; foreach($f in "wallpaper","glass","icons","fonts","sounds","boot","preview"){New-Item -ItemType Directory -Force "$r\_master\$f" | Out-Null}; New-Item -ItemType Directory -Force "$r\theme" | Out-Null</code></pre>
+<p class="rule">Two trees: <code>_master</code> for editable PSDs, <code>theme</code> for export-ready files only. Never edit inside <code>theme</code>.</p>
+
+<h3>0.6 Rules</h3>
+<ul>
+<li>Everything shipped is yours or CC0.</li>
+<li>One surface at a time: build, export, test, zip. Never five untested modules.</li>
+<li>Both skins for every asset. No dark version means the module is unfinished.</li>
+<li>Every module must work alone if a user applies only that part.</li>
+<li>No invisible text, no asset that only works on your wallpaper.</li>
+<li>Version folders: v0.1, v0.2, so a broken test never overwrites a good one.</li>
+</ul>
+
+<label class="chk"><input type="checkbox" data-k="0.1"><span>Editor 2.0.5 installed and opens</span></label>
+<label class="chk"><input type="checkbox" data-k="0.2"><span>Image editor, 7-Zip, adb, Shizuku, installer ready</span></label>
+<label class="chk"><input type="checkbox" data-k="0.3"><span>Developer options on, Themes version noted, backup done</span></label>
+<label class="chk"><input type="checkbox" data-k="0.4"><span>Reference theme unpacked, theme_values read</span></label>
+<label class="chk"><input type="checkbox" data-k="0.5"><span>Scaffold created, trees separated</span></label>
+
+<h2 id="p1">Phase 1 - Design system: tokens for light and dark</h2>
+<p class="goal">Goal: a locked token sheet every later pixel comes from. Time 2 h.</p>
+<p>Three physics rules govern everything:</p>
+<ol>
+<li><b>Light comes from the top.</b> Rim highlight top and left, shadow below. Invert and the panel reads as a sticker.</li>
+<li><b>Glass needs something behind it.</b> Contrast comes from the wallpaper, not the fill. 7% white on flat white is invisible.</li>
+<li><b>Two layers, maximum.</b> Glass on glass on glass turns to mud.</li>
+</ol>
+
+<h3>1.1 Light skin</h3>
+<table><tr><th>Token</th><th>Value</th><th>Note</th></tr>
+<tr><td>surface</td><td><code>rgba(255,255,255,0.55)</code></td><td>0.42 over light walls, 0.62 over dark</td></tr>
+<tr><td>tint</td><td><code>#EEF3FF @10%</code></td><td>stops white going milky</td></tr>
+<tr><td>rim top / left</td><td><code>rgba(255,255,255,0.90)</code> 1px</td><td>the most important layer</td></tr>
+<tr><td>rim bottom / right</td><td><code>rgba(255,255,255,0.35)</code> 1px</td><td>sells thickness</td></tr>
+<tr><td>outer shadow</td><td><code>0 8 30 rgba(20,30,60,0.10)</code></td><td>never black</td></tr>
+<tr><td>inner shadow</td><td><code>inset 0 1 0 rgba(255,255,255,0.9)</code></td><td>top only</td></tr>
+<tr><td>scrim</td><td><code>180deg rgba(255,255,255,.25) to rgba(255,255,255,.05)</code></td><td>above blur, below fill</td></tr>
+<tr><td>text</td><td><code>#0B1220</code> / muted <code>#45506B</code></td><td>13.9:1 and 4.9:1</td></tr>
+<tr><td>accent / danger</td><td><code>#2F5BFF</code> / <code>#C4262E</code></td><td>4.6:1</td></tr></table>
+
+<h3>1.2 Dark skin</h3>
+<table><tr><th>Token</th><th>Value</th><th>Note</th></tr>
+<tr><td>surface</td><td><code>rgba(255,255,255,0.07)</code></td><td>never above 0.10</td></tr>
+<tr><td>tint</td><td><code>#0B1220 @55%</code></td><td>under the white, deepens the glass</td></tr>
+<tr><td>rim top / left</td><td><code>rgba(255,255,255,0.14)</code> 1px</td><td></td></tr>
+<tr><td>rim bottom / right</td><td><code>rgba(255,255,255,0.06)</code> 1px</td><td></td></tr>
+<tr><td>outer shadow</td><td><code>0 8 30 rgba(0,0,0,0.45)</code></td><td></td></tr>
+<tr><td>scrim</td><td><code>180deg rgba(0,0,0,.25) to rgba(0,0,0,.05)</code></td><td></td></tr>
+<tr><td>text</td><td><code>#F2F5FA</code> / muted <code>#A8B2C4</code></td><td>14.6:1 and 5.2:1</td></tr>
+<tr><td>accent / danger</td><td><code>#9CB4FF</code> / <code>#FF8A8A</code></td><td>5.5:1</td></tr></table>
+
+<h3>1.3 Alpha ladder and radii</h3>
+<p>Six alphas, four radii, two blur strengths. Anything else is drift.</p>
+<table><tr><th>Step</th><th>Light</th><th>Dark</th><th>Use</th></tr>
+<tr><td>a1</td><td>4%</td><td>5%</td><td>hairlines</td></tr>
+<tr><td>a2</td><td>7%</td><td>7%</td><td>ripple base, inactive track</td></tr>
+<tr><td>a3</td><td>10%</td><td>10%</td><td>chips, secondary</td></tr>
+<tr><td>a4</td><td>16%</td><td>14%</td><td>cards</td></tr>
+<tr><td>a5</td><td>24%</td><td>18%</td><td>sheets, dialogs, dock</td></tr>
+<tr><td>a6</td><td>55%</td><td>7% white + 55% tint</td><td>full panels</td></tr></table>
+<p>Radii in dp: 12 controls, 16 cards, 22 pills and dock, 28 sheets and shade. At 3x that is 36 / 48 / 66 / 84 px - round up to even numbers.</p>
+
+<h3>1.4 Blur substitute</h3>
+<p>Softness is baked. Two strengths only: soft, Gaussian 12 px, for tiles and chips; deep, Gaussian 28 px, for panels. Over 40 px the backdrop turns to fog and depth dies.</p>
+
+<h3>1.5 Type and icons</h3>
+<p>System font everywhere except the lockscreen clock. Weights 400 and 500 only - a 700 weight kills the cool. Keep HyperOS body sizes (13 / 15 / 17 sp); translucent backgrounds already cost legibility. Glyphs 92% white on dark glass, 88% #0B1220 on light.</p>
+
+<h3>1.6 Backdrop probe</h3>
+<p>For each panel, sample the average luminance of the wallpaper area it covers.</p>
+<table><tr><th>Luminance</th><th>Adjustment</th></tr>
+<tr><td>0-30%</td><td>light fill 0.62, dark fill 0.09, rim +0.04</td></tr>
+<tr><td>30-65%</td><td>tokens as specified</td></tr>
+<tr><td>65-100%</td><td>light fill 0.42, tint to 16%, dark fill 0.06, text to full primary</td></tr></table>
+<p class="rule">If an area samples above 80% and the text is white in dark mode, darken that zone of the wallpaper instead of fighting it in the panel.</p>
+
+<h3>1.7 Naming</h3>
+<pre><code>[module]_[element]_[state]_[skin].png
+systemui_notification_panel_default_light.9.png
+systemui_qs_tile_pressed_dark.png</code></pre>
+<p class="rule">Lowercase, underscores, skin last. The editor resolves exact names; one capital letter breaks the link silently.</p>
+
+<label class="chk"><input type="checkbox" data-k="1.1"><span>Token sheet written for both skins</span></label>
+<label class="chk"><input type="checkbox" data-k="1.2"><span>Ladder, radii, blur strengths locked</span></label>
+<label class="chk"><input type="checkbox" data-k="1.3"><span>Contrast probed on real wallpaper areas</span></label>
+<label class="chk"><input type="checkbox" data-k="1.4"><span>Naming convention applied</span></label>
+
+<h2 id="p2">Phase 2 - Wallpaper, backdrop, scrims</h2>
+<p class="goal">Goal: two wallpapers engineered for glass. Time 3 h.</p>
+<p>The wallpaper is the light source for every panel. Busy enough to read through glass, calm enough for text.</p>
+
+<h3>2.1 Sizes (Xiaomi 15 is 1200 x 2670, 20:9)</h3>
+<table><tr><th>Asset</th><th>Size</th><th>Format</th></tr>
+<tr><td>Master</td><td>2160 x 4800</td><td>PSD + PNG-24</td></tr>
+<tr><td>Home wallpaper</td><td>1440 x 3200</td><td>PNG-24 or JPG q92</td></tr>
+<tr><td>Lockscreen wallpaper</td><td>1440 x 3200</td><td>PNG-24</td></tr>
+<tr><td>AOD backdrop</td><td>1080 x 2400</td><td>PNG-8, under 60 KB, 70% dark</td></tr>
+<tr><td>Shade backdrop</td><td>1440 x 3200</td><td>PNG, pre-blurred 40 px</td></tr>
+<tr><td>Preview crop</td><td>1080 x 1920</td><td>JPG q90</td></tr></table>
+
+<h3>2.2 Layers, in order</h3>
+<ol>
+<li><b>Base gradient</b> 145deg. Light <code>#EAF1FB #F7EEF8 #FDF6EC</code>; dark <code>#0A1220 #101A2B #150F24</code>.</li>
+<li><b>Three blobs</b>, 700-1100 px, Gaussian 90, 60-85% at top-left, upper-right, lower-center. Light <code>#A8C8FF #E3B8FF #FFD7A8</code>; dark <code>#2F6BFF #8B3BFF #12B3A0</code> at 45-55%.</li>
+<li><b>Depth field</b>: duplicate blobs, scale 130%, Gaussian 140, screen 25%. This is what makes glass look like it has something behind it.</li>
+<li><b>Calm zone</b>: soft 400 px ellipse of base gradient at 35% over the lower third, where shade and dock land.</li>
+<li><b>Grain</b> 2% mono noise, overlay. Without it the panels read as plastic.</li>
+<li><b>Vignette</b> 18% corners, warm <code>#2A2035</code> on light not black.</li>
+<li><b>Export both skins</b>, never over the PSD.</li>
+</ol>
+
+<h3>2.3 Shade backdrop and scrims</h3>
+<p>Re-export the home wallpaper blurred 40 px as <code>wallpaper_shade_light/dark.png</code>, used as the shade base so the panel never sits on a raw busy image. Scrims are 1 x 320 px PNG9 strips - Appendix D.2. They are cheap and they separate glass from unreadable.</p>
+
+<h3>2.4 Sanity check</h3>
+<ul>
+<li>Thumbnail at 180 px wide - can you still identify it? Too busy, blur more.</li>
+<li>White 15 px text over the calm zone, then dark text. Both must pass at 50% zoom.</li>
+</ul>
+
+<label class="chk"><input type="checkbox" data-k="2.1"><span>Master PSDs, 7 layers, both skins</span></label>
+<label class="chk"><input type="checkbox" data-k="2.2"><span>All sizes exported and named</span></label>
+<label class="chk"><input type="checkbox" data-k="2.3"><span>Shade backdrop and scrims exported</span></label>
+<label class="chk"><input type="checkbox" data-k="2.4"><span>Legibility checks passed</span></label>
+
+<h2 id="p3">Phase 3 - Package skeleton and description.xml</h2>
+<p class="goal">Goal: a theme that installs and does nothing yet. Time 1.5 h. Do this before any artwork.</p>
+<p>An MTZ is a zip whose first entry is <code>description.xml</code>, then one nested zip per part. Nesting matters - the Themes app streams the outer zip and picks parts by name, so a flat zip half-applies and a wrong order fails signature validation.</p>
+
+<h3>3.1 Tree - create all of it, empty modules included</h3>
+<pre><code>GlassOS_theme/
+  description.xml
+  wallpaper/
+    wallpaper_default_light.png
+    wallpaper_default_dark.png
+    lockscreen_default_light.png
+    lockscreen_default_dark.png
+    preview_wallpaper_1..4.png
+  lockscreen/
+    manifest.xml
+    advance/{manifest.xml,lockscreen.xml,var.xml,res/drawable-xxhdpi/}
+    res/drawable-xxhdpi/
+  icons/
+    res/drawable-xxhdpi/&lt;package&gt;.png
+    icon_background.png  icon_mask.png  icon_border.png
+  fonts/{fonts.xml,*.ttf}
+  boots/bootanimation.zip
+  audio/{ringtones,alarms,notifications}/*.ogg
+  preview/preview_1..6.png
+  com.android.systemui/{theme_values.xml,res/drawable-xxhdpi/}
+  com.android.settings/{theme_values.xml,res/drawable-xxhdpi/}
+  com.miui.home/{theme_values.xml,res/drawable-xxhdpi/}
+  com.android.contacts/  com.android.mms/  com.android.incallui/
+  com.android.deskclock/  com.miui.securitycenter/  com.miui.gallery/
+  com.android.thememanager/</code></pre>
+<p class="rule">Every folder is a real package or a reserved part name. One typo and that module is silently ignored - no error, no clue.</p>
+
+<h3>3.2 description.xml</h3>
+<pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;MIUI-Theme&gt;
+  &lt;title&gt;Glass OS&lt;/title&gt;
+  &lt;title-cn&gt;玻璃 OS&lt;/title-cn&gt;
+  &lt;designer&gt;YourName&lt;/designer&gt;
+  &lt;version&gt;1&lt;/version&gt;
+  &lt;uiVersion&gt;3&lt;/uiVersion&gt;
+  &lt;author&gt;YourName&lt;/author&gt;
+  &lt;designerInfo&gt;Glassmorphism light + dark. Minimal, cool, legible.&lt;/designerInfo&gt;
+  &lt;designerInfo-cn&gt;玻璃拟态亮色与暗色主题。&lt;/designerInfo-cn&gt;
+  &lt;screenSize&gt;1080x2400,1200x2670,1440x3200&lt;/screenSize&gt;
+  &lt;support&gt;HyperOS 2.0+,MIUI 12.5+&lt;/support&gt;
+  &lt;brief&gt;Light and dark glass skin, original assets, no stock art.&lt;/brief&gt;
+  &lt;themeVersion&gt;1&lt;/themeVersion&gt;
+  &lt;isDarkMode&gt;false&lt;/isDarkMode&gt;
+  &lt;hasNightMode&gt;true&lt;/hasNightMode&gt;
+  &lt;components&gt;wallpaper,lockscreen,icons,fonts,boots,audio,systemui,settings,home,contacts,mms,incallui,deskclock,securitycenter,gallery&lt;/components&gt;
+&lt;/MIUI-Theme&gt;</code></pre>
+<table><tr><th>Field</th><th>Rule</th></tr>
+<tr><td>title</td><td>Unique, max 30 chars, no brand names</td></tr>
+<tr><td>uiVersion</td><td>Theme-engine version, not OS version. 3 = HyperOS 3. Mismatch is the top cause of "not supported"</td></tr>
+<tr><td>version</td><td>Integer, bump on every build you install</td></tr>
+<tr><td>hasNightMode</td><td><code>true</code> - this makes the system pick your dark assets</td></tr>
+<tr><td>components</td><td>Must match shipped folders, comma separated, no spaces</td></tr>
+<tr><td>screenSize</td><td>Only resolutions you tested</td></tr></table>
+
+<h3>3.3 theme_values.xml skeleton</h3>
+<pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;resources&gt;
+  &lt;color name="text_color_primary"&gt;#0B1220&lt;/color&gt;
+  &lt;color name="text_color_secondary"&gt;#45506B&lt;/color&gt;
+  &lt;color name="accent_color"&gt;#2F5BFF&lt;/color&gt;
+  &lt;dimen name="corner_radius_l"&gt;28dp&lt;/dimen&gt;
+  &lt;bool name="use_blur"&gt;true&lt;/bool&gt;
+  &lt;drawable name="notification_panel_bg"&gt;notification_panel_bg_light.9.png&lt;/drawable&gt;
+&lt;/resources&gt;</code></pre>
+<p>Unknown keys are ignored without warning. Take every name from the reference theme you pulled in Phase 0 - that list is authoritative for your ROM build.</p>
+
+<h3>3.4 Pack and first install</h3>
+<pre><code>7z a -tzip -mx0 ..\GlassOS_v0.1.mtz description.xml *</code></pre>
+<p>Install per Phase 10, apply, confirm the empty theme is accepted, then bump version. An accepted skeleton means every later failure is content, not packaging.</p>
+
+<label class="chk"><input type="checkbox" data-k="3.1"><span>Tree created, casing correct</span></label>
+<label class="chk"><input type="checkbox" data-k="3.2"><span>description.xml with real uiVersion</span></label>
+<label class="chk"><input type="checkbox" data-k="3.3"><span>theme_values skeleton in every module</span></label>
+<label class="chk"><input type="checkbox" data-k="3.4"><span>Empty theme installs and applies</span></label>
+
+<h2 id="p4">Phase 4 - System UI: status bar, shade, Control Center, volume</h2>
+<p class="goal">Goal: the surfaces the theme is judged on. Time 5 h. Build these before anything cosmetic.</p>
+<p>The hardest module and the one users see 200 times a day. One surface at a time: build, export, test, next.</p>
+
+<h3>4.1 Status bar</h3>
+<p>A 60 px strip, not a panel. Nearly invisible: a5 at 12% with a rim on the bottom edge only, so icons do not float.</p>
+<table><tr><th>File</th><th>Size</th><th>Note</th></tr>
+<tr><td>statusbar_background.9.png</td><td>1080 x 96</td><td>stretch horizontal only, 2 px rim bottom</td></tr>
+<tr><td>status_bar_icon_*.png</td><td>72 x 72</td><td>92% white, no shadow</td></tr>
+<tr><td>status_bar_battery_*.png</td><td>96 x 48</td><td>5 states, 2 px glass outline</td></tr>
+<tr><td>status_bar_clock_color</td><td>value</td><td>#F2F5FA / #0B1220</td></tr></table>
+<p class="rule">Status text must survive any app. Primary token, never muted, plus a 30% black-to-transparent 8 px gradient under the strip on light wallpapers.</p>
+
+<h3>4.2 Notification shade</h3>
+<ol>
+<li>1080 x 2400 transparent. Full-bleed panel, 28 dp top radius, a6 fill, tint, top rim, bottom rim.</li>
+<li>Scrim strip under the top 120 px where date and clock sit.</li>
+<li>PNG9: 1 px black marker top edge, stretch region 400-700 px horizontal and 300-1800 vertical. Never stretch a corner.</li>
+<li>Export <code>notification_panel_bg_light.9.png</code> and <code>_dark.9.png</code>.</li>
+<li>Cards: 16 dp radius, a4, 1 px top rim, 12 px padding, 8 px gap, pressed a5 with 0.9 rim.</li>
+<li>Clear-all and header buttons: 44 dp round, a3, 1 px rim, 20 dp glyph.</li>
+<li>Map names in theme_values.xml, test, next surface.</li>
+</ol>
+
+<h3>4.3 QS tiles</h3>
+<table><tr><th>State</th><th>Fill</th><th>Rim</th><th>Glyph</th></tr>
+<tr><td>off</td><td>a3</td><td>a4 top</td><td>muted</td></tr>
+<tr><td>on</td><td>accent 22% + white 8%</td><td>accent 45%</td><td>accent</td></tr>
+<tr><td>pressed</td><td>a5</td><td>a6</td><td>primary</td></tr>
+<tr><td>disabled</td><td>a1</td><td>none</td><td>muted 50%</td></tr></table>
+<p>200 x 200, radius 22 dp, glyph 96 centered. 4 states x 2 skins per tile, and map all ten: wifi, bluetooth, torch, airplane, rotation, dnd, battery saver, dark mode, hotspot, screen record. Unmapped tiles fall back to stock and look foreign.</p>
+
+<h3>4.4 Control Center</h3>
+<p>Same physics, bigger radii. Top 40% is a glass sheet (a5), media card a4 with 16 px album corner, sliders 12 dp tracks with a6 thumb and 3 px rim.</p>
+<p class="rule">The CC must be more opaque than the shade - it sits over the launcher with no scrim. a6 at 0.68 light / 0.12 dark, minimum.</p>
+
+<h3>4.5 Volume, power menu, recents</h3>
+<ul>
+<li>Volume: 320 x 220 floating card, 22 dp radius, a5, rim all round, 44 dp icon. Centered, never full width.</li>
+<li>Power menu: right sheet 480 px wide, 28 dp left radius, a6, 40% scrim behind.</li>
+<li>Recents: 24 dp radius, 12 px gap, a4 with a5 rim, 40 px label gradient.</li>
+</ul>
+
+<h3>4.6 Blur values</h3>
+<pre><code>&lt;bool name="notification_shade_blur"&gt;true&lt;/bool&gt;
+&lt;bool name="qs_blur"&gt;true&lt;/bool&gt;
+&lt;dimen name="blur_radius"&gt;24dp&lt;/dimen&gt;</code></pre>
+<p>Where the ROM has a blur switch, keep radius 24-28 dp; real plus baked blur reads correctly. Where it has none, your PNG carries it.</p>
+
+<h3>4.7 Test loop</h3>
+<ol>
+<li>Pull shade, hold 5 s. No corner tearing, no grey band, text legible on your busiest wallpaper.</li>
+<li>Toggle every tile twice. A 1 px glyph jump means misaligned states - re-export from one comp.</li>
+<li>Landscape shade - corners must not distort.</li>
+<li>Font size XL - nothing clips.</li>
+</ol>
+
+<label class="chk"><input type="checkbox" data-k="4.1"><span>Status strip and icons, both skins</span></label>
+<label class="chk"><input type="checkbox" data-k="4.2"><span>Shade PNG9 correct</span></label>
+<label class="chk"><input type="checkbox" data-k="4.3"><span>Ten tiles, four states, two skins</span></label>
+<label class="chk"><input type="checkbox" data-k="4.4"><span>Control Center sheet, sliders, media card</span></label>
+<label class="chk"><input type="checkbox" data-k="4.5"><span>Volume, power menu, recents</span></label>
+<label class="chk"><input type="checkbox" data-k="4.6"><span>Landscape, XL font, busy wallpaper pass</span></label>
+
+<h2 id="p5">Phase 5 - Settings, launcher, app backgrounds</h2>
+<p class="goal">Goal: consistency outside System UI. Time 4 h.</p>
+
+<h3>5.1 Settings</h3>
+<ul>
+<li><code>settings_bg.9.png</code> 1080 x 2400, wallpaper-tinted base at 96% (Settings sees the wallpaper, not the launcher), 1 px a1 hairline per section.</li>
+<li>Cards 16 dp radius, a4, 16 px inset. Rows 56 dp, 1 px a1 divider inset 16 px left.</li>
+<li>Switch track off a3 / on accent 30%, thumb 92% white 24 dp. Seek track a2, fill accent, thumb 16 dp with rim.</li>
+<li>Category icons 40 dp, accent 80%, on a 40 dp a3 circle.</li>
+</ul>
+<p class="rule">Test at 200% zoom - glass padding must scale or rows collide.</p>
+
+<h3>5.2 Launcher</h3>
+<table><tr><th>Element</th><th>Spec</th></tr>
+<tr><td>Dock</td><td>1080 x 210 PNG9, 28 dp radius, a5, top rim only, 12 px bottom margin</td></tr>
+<tr><td>Folder</td><td>560 x 560, 28 dp radius, a6 at 0.62 light / 0.10 dark, 1 px a6 rim</td></tr>
+<tr><td>Drawer scrim</td><td>full-bleed, 180deg 72% to 88% of base, 2% grain</td></tr>
+<tr><td>Search bar</td><td>720 x 120, 24 dp radius, a4, 40 dp muted magnifier</td></tr>
+<tr><td>Page indicator</td><td>active 8 x 8 accent, inactive 6 x 6 a4, 8 px gap</td></tr>
+<tr><td>Widget bg</td><td>16 dp radius, a3, 1 px a5 rim, 16 px padding</td></tr></table>
+<p class="rule">The dock is the one place a6 at 0.62 is allowed - icons sit on wallpaper directly.</p>
+
+<h3>5.3 Apps</h3>
+<p>Minimum pass each: background, card, pressed state, divider, accent. Weaker glass inside apps (a3 cards, 14% accent) - full glass everywhere is exhausting.</p>
+<table><tr><th>App</th><th>Files</th></tr>
+<tr><td>Contacts</td><td>list bg, item pressed, 2 px a6 avatar ring</td></tr>
+<tr><td>Messages</td><td>bg, bubble sent accent 26% / received a4, 18 dp radius with 4 dp tail</td></tr>
+<tr><td>InCallUI</td><td>bg 40 px blur + 60% dark, 72 dp round buttons, 30% green / red</td></tr>
+<tr><td>Clock</td><td>bg, alarm row a3, 22 dp radius</td></tr>
+<tr><td>Security Center</td><td>bg, 4 px accent 60% scan ring</td></tr>
+<tr><td>Gallery</td><td>bg 98% opaque, 12 dp thumb radius, a5 top bar</td></tr></table>
+
+<label class="chk"><input type="checkbox" data-k="5.1"><span>Settings bg, cards, rows, switches, seeks</span></label>
+<label class="chk"><input type="checkbox" data-k="5.2"><span>Dock, folder, drawer, search, indicator, widget</span></label>
+<label class="chk"><input type="checkbox" data-k="5.3"><span>Six app backgrounds with pressed states</span></label>
+<label class="chk"><input type="checkbox" data-k="5.4"><span>200% zoom test passed</span></label>
+
+<h2 id="p6">Phase 6 - Lockscreen and AOD (MAML)</h2>
+<p class="goal">Goal: a glass lockscreen with a depth layer. Time 4 h. MAML is the part you cannot fake with pictures.</p>
+<p>MAML is MIUI's lockscreen markup. It looks like XML but is a small scripted layout engine with expressions and variables. Work in the editor's MAML tab with live preview, never in a text editor alone.</p>
+
+<h3>6.1 Files</h3>
+<pre><code>lockscreen/
+  manifest.xml
+  advance/{manifest.xml,lockscreen.xml,var.xml,res/drawable-xxhdpi/}</code></pre>
+
+<h3>6.2 Minimal layout</h3>
+<pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;Lockscreen frameRate="0" screenWidth="1080" screenHeight="2400"&gt;
+  &lt;Var name="card_alpha" expression="0.55" type="number"/&gt;
+  &lt;Image x="0" y="0" w="1080" h="2400" src="wallpaper.png"/&gt;
+  &lt;Image x="0" y="0" w="1080" h="2400" src="depth_layer.png" alpha="0.25"/&gt;
+  &lt;Group x="60" y="300" w="960" h="380"&gt;
+    &lt;Image x="0" y="0" w="960" h="380" src="glass_card.9.png" alpha="@card_alpha"/&gt;
+    &lt;Image x="0" y="0" w="960" h="3" src="rim_top.png"/&gt;
+    &lt;Text x="40" y="60" size="150" color="#0B1220" src="digits/" format="HH:mm"/&gt;
+    &lt;Text x="42" y="230" size="30" color="#45506B" src="days/" format="EEEE, d MMMM"/&gt;
+  &lt;/Group&gt;
+  &lt;Text x="0" y="2180" w="1080" size="26" color="#A8B2C4" align="center" text="Swipe up to unlock"/&gt;
+&lt;/Lockscreen&gt;</code></pre>
+
+<h3>6.3 Rules</h3>
+<ul>
+<li>Every Image needs explicit x y w h. Auto-size resolves to 0 on other resolutions.</li>
+<li>Digits in <code>src="digits/"</code> as 0.png-9.png plus colon.png, 150 x 180, and dim.png for AOD.</li>
+<li>Under 40 draw calls or the unlock animation stutters on mid-range phones.</li>
+<li>Test notification stack, incoming call, charging, music - all overlay your layout.</li>
+<li>Depth layer: subject on transparent, or a 25% radial mask. It is what makes the glass read as real.</li>
+</ul>
+
+<h3>6.4 HyperOS extras</h3>
+<ul>
+<li>The system may force its own clock - keep the card tolerant of an overlay.</li>
+<li>Fingerprint icon 96 x 96, accent 80%, 3 px rim, 160 dp from the bottom on the 15, 140 dp on curved edges.</li>
+<li>Unlock animation 8 frames, 240 x 240, 60 ms, ease-out scale 1.0 to 1.4 with alpha 1 to 0.</li>
+<li>Build the night variant of the layout - a light card on a dark photo is unreadable.</li>
+</ul>
+
+<h3>6.5 AOD</h3>
+<p>1080 x 2400, black base, one 240 px clock, 26 px date, no card (rims vanish at AOD brightness). PNG-8 under 60 KB, everything inside a centered 800 x 900 safe box.</p>
+
+<label class="chk"><input type="checkbox" data-k="6.1"><span>Manifest and advance structure valid</span></label>
+<label class="chk"><input type="checkbox" data-k="6.2"><span>Layout with card, digits, date, hint</span></label>
+<label class="chk"><input type="checkbox" data-k="6.3"><span>Night variant built</span></label>
+<label class="chk"><input type="checkbox" data-k="6.4"><span>Fingerprint icon and unlock animation</span></label>
+<label class="chk"><input type="checkbox" data-k="6.5"><span>AOD within size and safe box</span></label>
+<label class="chk"><input type="checkbox" data-k="6.6"><span>Stack, call, charging, music tested</span></label>
+
+<h2 id="p7">Phase 7 - Icons</h2>
+<p class="goal">Goal: a coherent glass set with clean fallbacks. Time 3 h.</p>
+
+<h3>7.1 Recipe</h3>
+<ol>
+<li>192 x 192 canvas, squircle mask 44%, transparent outside.</li>
+<li>Plate 135deg <code>rgba(255,255,255,.62) to rgba(255,255,255,.28)</code> light; <code>.14 to .06</code> dark.</li>
+<li>2 px rim: top-left 0.9, bottom-right 0.3, inside the mask.</li>
+<li>40 px white 18% inner glow at the top edge, masked.</li>
+<li>Glyph 96 centered; brand hue desaturated 15% and lifted 10% lightness; dark skin 92% white with brand hue only on the accent shape.</li>
+<li>Shadow 0 / 6 / 18 <code>rgba(20,30,60,0.18)</code> outside the mask.</li>
+<li>PNG-32, no palette reduction.</li>
+</ol>
+
+<h3>7.2 Naming and batch</h3>
+<pre><code>com.android.chrome.png
+com.miui.calculator.png</code></pre>
+<pre><code>magick mogrify -format png -resize 192x192 -background none -gravity center -extent 192x192 *.png</code></pre>
+
+<h3>7.3 Fallbacks</h3>
+<table><tr><th>File</th><th>Purpose</th></tr>
+<tr><td>icon_background.png</td><td>plate behind apps you did not theme</td></tr>
+<tr><td>icon_mask.png</td><td>squircle mask for raw app icons</td></tr>
+<tr><td>icon_border.png</td><td>rim overlay, keeps strangers on style</td></tr></table>
+<p class="rule">Never ship a half-empty folder. Either 60+ apps or rely on the mask trio - 12 glass icons among 200 stock ones looks broken.</p>
+
+<h3>7.4 Consistency</h3>
+<p>One mask, one radius, one shadow. Check a 5 x 4 grid at 100%: any glyph escaping its plate or hue fighting the rest gets re-exported. Cap the palette at 8 hues plus neutral.</p>
+
+<label class="chk"><input type="checkbox" data-k="7.1"><span>Recipe as a layer comp, both skins</span></label>
+<label class="chk"><input type="checkbox" data-k="7.2"><span>60+ apps themed, naming correct</span></label>
+<label class="chk"><input type="checkbox" data-k="7.3"><span>Mask trio shipped</span></label>
+<label class="chk"><input type="checkbox" data-k="7.4"><span>Grid check passed, palette capped</span></label>
+
+<h2 id="p8">Phase 8 - Fonts, sounds, boot animation</h2>
+<p class="goal">Goal: the finishing layer. Time 2 h. All optional, all removable.</p>
+
+<h3>8.1 Fonts</h3>
+<p>Ship only redistributable fonts - SIL OFL, Apache 2.0 or your own. Roboto, Inter, Manrope, Noto are safe; SF Pro is not.</p>
+<pre><code>&lt;families&gt;
+  &lt;family name="sans-serif"&gt;
+    &lt;font weight="400" style="normal"&gt;GlassSans-Regular.ttf&lt;/font&gt;
+    &lt;font weight="500" style="normal"&gt;GlassSans-Medium.ttf&lt;/font&gt;
+  &lt;/family&gt;
+&lt;/families&gt;</code></pre>
+<p class="rule">400 and 500 only, plus a 600 if any heading needs it - otherwise bold text falls back to synthetic bold.</p>
+
+<h3>8.2 Sounds</h3>
+<p>OGG Vorbis, 44.1 kHz mono 96 kbps, 2 s max for UI, 30 s for ringtones, under 200 KB each. Twelve ringtones, four alarms, ten notifications. Normalize to -14 LUFS.</p>
+
+<h3>8.3 Boot animation</h3>
+<pre><code>bootanimation.zip
+  desc.txt
+  part0/0001.png ...
+desc.txt:  1080 2400 30
+           p 1 0 part0</code></pre>
+<p>Under 6 s, 40 frames max, PNG-8 where possible; over 15 MB delays first boot. End on a frame matching the lockscreen wallpaper so the handoff is invisible.</p>
+
+<label class="chk"><input type="checkbox" data-k="8.1"><span>Licensed font, 400/500 only</span></label>
+<label class="chk"><input type="checkbox" data-k="8.2"><span>Sounds normalized, under caps</span></label>
+<label class="chk"><input type="checkbox" data-k="8.3"><span>Boot under 6 s, ends on wallpaper frame</span></label>
+
+<h2 id="p9">Phase 9 - Previews and metadata</h2>
+<p class="goal">Goal: a store-ready presentation. Time 1.5 h.</p>
+<p>Six previews, 1080 x 1920, JPG q90 under 800 KB. They are the product page; preview 1 decides most downloads.</p>
+<table><tr><th>#</th><th>Shows</th></tr>
+<tr><td>1</td><td>Home, light, dock and two widgets</td></tr>
+<tr><td>2</td><td>Control Center, light, half open</td></tr>
+<tr><td>3</td><td>Lockscreen, light, clock card and depth</td></tr>
+<tr><td>4</td><td>Home, dark</td></tr>
+<tr><td>5</td><td>Control Center, dark</td></tr>
+<tr><td>6</td><td>Icon grid, both skins in one frame</td></tr></table>
+<p class="rule">No fake status bars, no device frames, no baked marketing text. Review rejects previews that do not match the build.</p>
+
+<label class="chk"><input type="checkbox" data-k="9.1"><span>Six previews to spec</span></label>
+<label class="chk"><input type="checkbox" data-k="9.2"><span>Previews match the build</span></label>
+<label class="chk"><input type="checkbox" data-k="9.3"><span>Title, brief, keywords written</span></label>
+
+<h2 id="p10">Phase 10 - Build, sign, install, test</h2>
+<p class="goal">Goal: your theme on your phone and a repeatable loop. Time 2 h setup, then 20 min per cycle.</p>
+
+<h3>10.1 Build</h3>
+<ol>
+<li>Editor, File - Open project, point at <code>GlassOS_theme</code>.</li>
+<li>Fill the description tab exactly as Phase 3.2, folder for folder.</li>
+<li>Build - Sign, then Export MTZ to <code>/output</code>.</li>
+<li>Bump version <b>before</b> every build - Themes caches by version and applies the old one otherwise.</li>
+</ol>
+<p class="rule">Never hand-zip a signed theme. Editing after signing breaks the signature and you get "corrupted". Hand-zip only the Phase 3 skeleton.</p>
+
+<h3>10.2 Install routes</h3>
+<p><b>A - China ROM.</b> Themes - profile - Import at the bottom - pick MTZ - Apply.</p>
+<p><b>B - Shizuku + ChaoMe, no root.</b></p>
+<ol>
+<li>Install Shizuku, start it via wireless debugging (Developer options - Wireless debugging - pair).</li>
+<li>Install ChaoMe, open it, grant Shizuku.</li>
+<li>Add theme - pick MTZ - Start, Next, Finish.</li>
+<li>Open Themes from the prompt, Apply whole or Customize one part.</li>
+</ol>
+<p><b>C - Shizuku + MTZ Studio.</b> Same flow; use it if ChaoMe refuses the file or you need diagnostics.</p>
+<p><b>D - root.</b> MTZ Studio's Root MTZ Import module restores Xiaomi's own import button. Reboot, then Import normally. Best loop if already rooted.</p>
+<p class="rule">If Themes 3.0.6.8+ blocks everything, try Settings - Apps - Themes - uninstall updates. Works on some builds, harmless, and it updates itself again later.</p>
+
+<h3>10.3 Keep it applied</h3>
+<p>Leave Keep theme on, allow notifications, exclude the app from battery optimization and Autostart. Expect a reapply after reboot.</p>
+
+<h3>10.4 Test matrix, every build</h3>
+<table><tr><th>Area</th><th>Checks</th></tr>
+<tr><td>Apply</td><td>Whole, icons only, lockscreen only, each applies and reverts cleanly</td></tr>
+<tr><td>Light</td><td>Every surface over light, dark and busy wallpapers</td></tr>
+<tr><td>Dark</td><td>Same three, plus 0% brightness</td></tr>
+<tr><td>Text</td><td>Font S / M / XL, zoom 100% and 200%</td></tr>
+<tr><td>States</td><td>Call, alarm, charging, music, screenshot, split screen, landscape, AOD</td></tr>
+<tr><td>Perf</td><td>Cold boot, shade x20, boot within 1 s of stock</td></tr></table>
+
+<h3>10.5 Debug</h3>
+<pre><code>adb logcat -c
+adb logcat | findstr /i "theme thememanager MIUI"
+adb logcat | grep -iE "theme|thememanager"</code></pre>
+<p>Missing asset shows <code>Resources$NotFoundException</code> with the filename. Bad PNG9 shows <code>NinePatch</code> or <code>inflate</code>. Signature failure shows <code>verify</code> or <code>zip</code>. Bad MAML shows <code>MamlParser</code> with a line number.</p>
+
+<label class="chk"><input type="checkbox" data-k="10.1"><span>Build and sign succeeds</span></label>
+<label class="chk"><input type="checkbox" data-k="10.2"><span>Install route works, theme applies</span></label>
+<label class="chk"><input type="checkbox" data-k="10.3"><span>Keep theme and battery exclusion set</span></label>
+<label class="chk"><input type="checkbox" data-k="10.4"><span>Full test matrix passed</span></label>
+<label class="chk"><input type="checkbox" data-k="10.5"><span>logcat clean of theme errors</span></label>
+
+<h2 id="p11">Phase 11 - Publishing</h2>
+<ol>
+<li>Register a designer account in the editor.</li>
+<li>Publish - Upload: price, category, tags, both skins declared.</li>
+<li>Upload six previews, the MTZ, the description, and every third-party license in the notes.</li>
+<li>Submit. Global review is 1-5 working days.</li>
+</ol>
+<table><tr><th>Rejection</th><th>Fix</th></tr>
+<tr><td>Preview mismatch</td><td>Re-shoot from the installed theme</td></tr>
+<tr><td>Stock assets reused</td><td>Re-export from your masters</td></tr>
+<tr><td>Unreadable text</td><td>Raise fill alpha, darken the wallpaper zone</td></tr>
+<tr><td>Brand in the title</td><td>Rename neutral</td></tr>
+<tr><td>Missing dark mode</td><td>Finish the 1.2 assets - light-only is rejected for a dual theme</td></tr>
+<tr><td>Oversized package</td><td>Compress sounds, 60 icons, PNG-8 AOD</td></tr>
+<tr><td>Borrowed lockscreen code</td><td>Credit in designerInfo</td></tr></table>
+<p>Keep a changelog, bump version per update, answer support within 72 h.</p>
+
+<label class="chk"><input type="checkbox" data-k="11.1"><span>Designer account verified</span></label>
+<label class="chk"><input type="checkbox" data-k="11.2"><span>Submission complete with licenses</span></label>
+<label class="chk"><input type="checkbox" data-k="11.3"><span>Submitted, changelog started</span></label>
+
+<h2 id="p12">Phase 12 - Maintenance</h2>
+<table><tr><th>OS event</th><th>Action</th></tr>
+<tr><td>Minor update</td><td>Re-test apply, shade, lockscreen; rebuild with bumped version if anything moved</td></tr>
+<tr><td>Major version</td><td>Raise uiVersion, re-pull a reference theme, re-map every value. Expect to rebuild CC and lockscreen</td></tr>
+<tr><td>Themes app update</td><td>Check import still works; document the Shizuku route in the listing</td></tr>
+<tr><td>New aspect ratio</td><td>Re-export stretch regions and anchors, add the resolution</td></tr></table>
+<p>Most "theme broken" reports are an outdated Themes app or a stale cache - Settings - Apps - Themes - Storage - Clear cache fixes a third of them.</p>
+
+<label class="chk"><input type="checkbox" data-k="12.1"><span>Maintenance calendar and support policy set</span></label>
+
+<h2 id="a1">Appendix A - 30 faults and fixes</h2>
+<input id="flt" class="flt" placeholder="Filter faults...">
+<table id="ft"><tr><th>Fault</th><th>Cause and fix</th></tr>
+<tr><td>Applies but nothing changes</td><td>Wrong uiVersion or un-nested folders. Fix the build, not the phone.</td></tr>
+<tr><td>"Not supported"</td><td>uiVersion above the ROM engine. Lower by one, rebuild.</td></tr>
+<tr><td>Corrupted theme</td><td>Zip recompressed after signing, or description.xml not first.</td></tr>
+<tr><td>Only icons apply</td><td>Modules missing from components or mis-cased folders.</td></tr>
+<tr><td>No import button</td><td>Global 3.0.6.8+. Shizuku route, or uninstall Themes updates.</td></tr>
+<tr><td>Reverts after hours</td><td>Unsigned-theme reset. Keep theme on, battery exclusion, reapply.</td></tr>
+<tr><td>Shade corners tear</td><td>Stretch region crosses the corner. Redraw markers.</td></tr>
+<tr><td>Grey band in shade</td><td>Region too narrow, ROM clamps. Widen past 300 px.</td></tr>
+<tr><td>Text invisible</td><td>Fill too low for the wallpaper. 0.62 light / 0.09 dark.</td></tr>
+<tr><td>Icons jump on press</td><td>States from different origins. Re-export from one comp.</td></tr>
+<tr><td>Lockscreen blank</td><td>Missing x/y/w/h or bad expression. Check MamlParser in logcat.</td></tr>
+<tr><td>Lockscreen freezes</td><td>Over 40 draw calls. Merge layers.</td></tr>
+<tr><td>Clock off-center elsewhere</td><td>Hardcoded anchors. Use screenWidth-relative groups.</td></tr>
+<tr><td>AOD burns in</td><td>Elements outside the 800 x 900 box.</td></tr>
+<tr><td>Boot loop</td><td>Animation over 15 MB or fps above 30.</td></tr>
+<tr><td>Font not applied</td><td>fonts.xml malformed or weight missing. Validate.</td></tr>
+<tr><td>Synthetic bold</td><td>No 500/600 weight. Add one.</td></tr>
+<tr><td>Sounds silent</td><td>Not OGG or over the cap. Re-encode 44.1k mono 96k.</td></tr>
+<tr><td>Stranger icons look alien</td><td>Missing icon_mask / icon_background.</td></tr>
+<tr><td>Icons pixelated</td><td>Under 192 px. Re-export at 192 PNG-32.</td></tr>
+<tr><td>Battery drain</td><td>Giant PNGs in System UI. PNG-8 non-photo assets.</td></tr>
+<tr><td>CC unreadable</td><td>Fill below 0.68 light / 0.12 dark. Raise.</td></tr>
+<tr><td>Rows collide at 200%</td><td>Fixed heights. Use 9-patch vertical stretch.</td></tr>
+<tr><td>Volume panel stretched</td><td>Full-width canvas. Rebuild 320 x 220 centered.</td></tr>
+<tr><td>Status icons vanish on white</td><td>No bottom scrim on the strip. Add the 30% gradient.</td></tr>
+<tr><td>Recents blurry</td><td>Non-integer radius. Even pixel values.</td></tr>
+<tr><td>Theme will not uninstall</td><td>Apply stock first, then delete.</td></tr>
+<tr><td>Shizuku drops mid-install</td><td>Wireless debugging sleeps. Keep screen on, pair window open.</td></tr>
+<tr><td>ChaoMe refuses the file</td><td>Re-sign in the editor. It rejects hand-zips.</td></tr>
+<tr><td>Store rejects preview mismatch</td><td>Re-shoot from the installed build.</td></tr></table>
+
+<h2 id="a2">Appendix B - File manifest</h2>
+<pre><code>description.xml                     first entry, UTF-8, no BOM
+wallpaper/
+  wallpaper_default_light.png       1440x3200
+  wallpaper_default_dark.png        1440x3200
+  lockscreen_default_light.png      1440x3200
+  lockscreen_default_dark.png       1440x3200
+  wallpaper_shade_light.png         1440x3200, blur 40
+  wallpaper_shade_dark.png          1440x3200, blur 40
+  aod_light.png                     1080x2400, PNG-8, 70% dark, &lt;60KB
+  aod_dark.png                      1080x2400, PNG-8, &lt;60KB
+lockscreen/manifest.xml, advance/{manifest,lockscreen,var}.xml, res/
+icons/res/drawable-xxhdpi/&lt;package&gt;.png  192x192
+icons/{icon_background,icon_mask,icon_border}.png
+fonts/{fonts.xml,*.ttf}
+boots/bootanimation.zip             &lt;15MB, 40 frames, 30fps
+audio/{ringtones,alarms,notifications}/*.ogg
+preview/preview_1..6.png            1080x1920
+com.android.systemui/theme_values.xml
+  res/drawable-xxhdpi/
+    statusbar_background.9.png      1080x96
+    notification_panel_bg_{light,dark}.9.png   1080x2400
+    notification_item_bg_{default,pressed}_{light,dark}.9.png
+    qs_tile_{off,on,pressed,disabled}_{light,dark}.png  200x200
+    qs_glyph_&lt;name&gt;.png             96x96
+    cc_sheet_bg_{light,dark}.9.png  1080x1400
+    cc_media_card_{light,dark}.9.png 960x300
+    slider_track_{light,dark}.9.png 960x24
+    slider_thumb_{light,dark}.png   48x48
+    volume_panel_{light,dark}.9.png 320x220
+    power_menu_bg_{light,dark}.9.png 480x2400
+    recents_card_{light,dark}.9.png 720x1400
+com.android.settings/theme_values.xml + settings_bg, settings_card, settings_row_pressed, switch_track_off/on, switch_thumb, seek_track, seek_thumb
+com.miui.home/theme_values.xml + dock_bg, folder_bg, drawer_scrim, search_bar, page_indicator, widget_bg
+com.android.contacts/  theme_values.xml + list bg, item pressed, avatar ring
+com.android.mms/       theme_values.xml + bg, bubble_sent, bubble_received
+com.android.incallui/  theme_values.xml + incall_bg, btn_accept, btn_decline
+com.android.deskclock/ theme_values.xml + bg, alarm_row
+com.miui.securitycenter/ theme_values.xml + bg, scan_ring
+com.miui.gallery/      theme_values.xml + bg, thumb radius
+com.android.thememanager/ theme_values.xml</code></pre>
+
+<h2 id="a3">Appendix C - 56 QA checks</h2>
+<ol class="qa">
+<li>Whole theme applies</li><li>Icons-only applies</li><li>Lockscreen-only applies</li><li>Stock restores cleanly</li>
+<li>Light on light wallpaper</li><li>Light on dark wallpaper</li><li>Light on busy wallpaper</li><li>Dark on all three</li>
+<li>Dark at 0% brightness</li><li>No grey band</li><li>No corner tearing</li><li>Ten tiles, four states</li>
+<li>Glyphs aligned across states</li><li>CC legible over launcher</li><li>Media card corners</li><li>Slider track and thumb</li>
+<li>Volume centered</li><li>Power menu scrim</li><li>Recents radii even</li><li>Status icons on white apps</li>
+<li>Status bar over every app</li><li>Battery states themed</li><li>Notification cards three states</li><li>Clear-all themed</li>
+<li>Settings at 100%</li><li>Settings at 200%</li><li>Switches both states</li><li>Seekbars both ends</li>
+<li>Dock, folder, drawer, search</li><li>Widget legible</li><li>Contacts list and pressed</li><li>Bubbles both sides</li>
+<li>Call buttons readable</li><li>Clock rows</li><li>Security ring</li><li>Gallery bar and thumbs</li>
+<li>Lockscreen both skins</li><li>With notification stack</li><li>Incoming call</li><li>Charging</li>
+<li>Music playing</li><li>Landscape</li><li>Fingerprint position</li><li>Unlock animation smooth</li>
+<li>AOD inside safe box</li><li>AOD under 60 KB</li><li>Font 400/500, no synthetic bold</li><li>Sounds play, normalized</li>
+<li>Boot under 6 s</li><li>Cold boot within 1 s of stock</li><li>Shade x20 no stutter</li><li>Package under limit</li>
+<li>All assets original or licensed</li><li>Six previews match</li><li>description.xml complete</li><li>Version bumped, changelog</li>
+</ol>
+
+<h2 id="a4">Appendix D - Blur and PNG recipes</h2>
+<h3>D.1 Equivalents</h3>
+<table><tr><th>Real blur</th><th>Baked substitute</th></tr>
+<tr><td>8 dp</td><td>Gaussian 12 on the backdrop layer, fill a3</td></tr>
+<tr><td>16 dp</td><td>Gaussian 20, fill a4</td></tr>
+<tr><td>24 dp</td><td>Gaussian 28, fill a5</td></tr>
+<tr><td>32 dp+</td><td>Gaussian 40 on a dedicated backdrop, fill a6 plus scrim</td></tr></table>
+<p>Bake the blur into the wallpaper crop behind the panel, not the panel - a blurred panel edge looks like fog on glass.</p>
+
+<h3>D.2 Panel recipe, in order</h3>
+<ol>
+<li>Transparent canvas at target size.</li>
+<li>Rounded mask, radius per sheet.</li>
+<li>Blurred backdrop crop, clipped.</li>
+<li>Scrim gradient, clipped.</li>
+<li>Tint, clipped.</li>
+<li>Fill, clipped, alpha per token.</li>
+<li>Inner top glow 40 px 18%, clipped.</li>
+<li>Rim 1-2 px top-left 0.9, bottom-right 0.35.</li>
+<li>Outer shadow 0/8/30 unclipped.</li>
+<li>Grain 2% clipped 60%.</li>
+<li>Export PNG-32, then run the PNG9 editor.</li>
+</ol>
+
+<h3>D.3 PNG9 markers</h3>
+<ul>
+<li>1 px black border outside, transparent gaps elsewhere.</li>
+<li>Top edge = horizontal stretch, left edge = vertical stretch, bottom and right = padding.</li>
+<li>Never mark a corner, never a stretch region under 200 px on a full-width panel.</li>
+<li>Validate: opens with no warning, previews undistorted at 3 aspect ratios.</li>
+</ul>
+
+<h3>D.4 Export settings</h3>
+<table><tr><th>Asset</th><th>Format</th></tr>
+<tr><td>Panels, tiles, cards</td><td>PNG-32</td></tr>
+<tr><td>Icons, glyphs</td><td>PNG-32, 192 / 96 px</td></tr>
+<tr><td>Wallpapers</td><td>PNG-24 or JPG q92</td></tr>
+<tr><td>AOD</td><td>PNG-8, under 60 KB</td></tr>
+<tr><td>Previews</td><td>JPG q90, under 800 KB</td></tr></table>
+
+<h2 id="a5">Appendix E - Legal</h2>
+<ul>
+<li>Xiaomi artwork is licensed to Xiaomi; re-exporting is tolerated but original work gets approved.</li>
+<li>Fonts: OFL and Apache 2.0 allow redistribution with attribution - include the license, name the font.</li>
+<li>Sounds: CC0 or self-recorded. Avoid share-alike clauses.</li>
+<li>Borrowed MAML: credit, and say "inspired by" not "ported".</li>
+<li>No Apple, Google, Samsung or Nothing logos in the title.</li>
+<li>Keep <code>CREDITS.txt</code> with source URL and license per asset from day one.</li>
+</ul>
+
+<h2 id="a6">Appendix F - Quick card</h2>
+<table><tr><th>Thing</th><th>Value</th></tr>
+<tr><td>Fill light / dark</td><td>0.55 white / 0.07 white over 55% tint</td></tr>
+<tr><td>Rim</td><td>0.9 / 0.35 light, 0.14 / 0.06 dark</td></tr>
+<tr><td>Radii</td><td>12 / 16 / 22 / 28 dp</td></tr>
+<tr><td>Baked blur</td><td>12 soft / 28 deep / 40 max</td></tr>
+<tr><td>Text</td><td>#0B1220, #F2F5FA, muted #45506B / #A8B2C4</td></tr>
+<tr><td>Accent</td><td>#2F5BFF / #9CB4FF</td></tr>
+<tr><td>Icon</td><td>192 x 192 PNG-32, glyph 96, rim 2 px</td></tr>
+<tr><td>Wallpaper</td><td>1440 x 3200, master 2160 x 4800</td></tr>
+<tr><td>Preview</td><td>1080 x 1920 JPG q90, six</td></tr>
+<tr><td>Zip</td><td>description.xml first, store mode, never re-zip signed</td></tr>
+<tr><td>Install</td><td>China import / Shizuku + ChaoMe / Shizuku + MTZ Studio / root</td></tr>
+<tr><td>Debug</td><td><code>adb logcat | grep -i theme</code></td></tr></table>
+
+<div class="foot">
+<div>Glass OS build guide - 12 phases, 56 checks, both skins. Progress saved in this browser only.</div>
+<div class="dim">Xiaomi, HyperOS and MIUI are trademarks of Xiaomi Inc.</div>
+<a href="#top">Back to top</a>
+</div>
+
+<script>
+(function(){
+  var boxes=[].slice.call(document.querySelectorAll('.chk input')),
+      pf=document.getElementById('pf'), pt=document.getElementById('pt');
+  function paint(){
+    var n=boxes.filter(function(b){return b.checked}).length;
+    pf.style.width=(n/boxes.length*100)+'%';
+    pt.textContent=n+' of '+boxes.length+' steps';
+    boxes.forEach(function(b){b.parentNode.classList.toggle('on',b.checked)});
+  }
+  boxes.forEach(function(b){
+    if(localStorage.getItem('gos_'+b.dataset.k)==='1'){b.checked=true}
+    b.addEventListener('change',function(){localStorage.setItem('gos_'+b.dataset.k,b.checked?'1':'0');paint()});
+  });
+  paint();
+  document.getElementById('clr').onclick=function(){boxes.forEach(function(b){b.checked=false;localStorage.removeItem('gos_'+b.dataset.k)});paint()};
+  document.getElementById('dl').onclick=function(){
+    var h='<!doctype html>\n'+document.documentElement.outerHTML;
+    var a=document.createElement('a'), b=new Blob([h],{type:'text/html'}), u=URL.createObjectURL(b);
+    a.href=u; a.download='glass-os-build-guide.html'; a.click(); URL.revokeObjectURL(u);
+  };
+  document.getElementById('mode').onclick=function(){
+    document.documentElement.classList.toggle('dark');
+    localStorage.setItem('gos_dark',document.documentElement.classList.contains('dark')?'1':'0');
+  };
+  if(localStorage.getItem('gos_dark')==='1'){document.documentElement.classList.add('dark')}
+  var rows=[].slice.call(document.querySelectorAll('#ft tr')).slice(1);
+  document.getElementById('flt').addEventListener('input',function(e){
+    var q=e.target.value.toLowerCase();
+    rows.forEach(function(r){r.style.display=r.textContent.toLowerCase().indexOf(q)>-1?'':'none'});
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glass OS - errata and close-out</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.62;color:#111827;background:#fff;max-width:820px;margin:0 auto;padding:24px 20px 80px}
+html.dark body{background:#0d1117;color:#e6edf3}
+h1{font-size:28px;margin:8px 0 4px;letter-spacing:-.02em}
+h2{font-size:17px;margin:30px 0 7px;padding-top:13px;border-top:1px solid #e5e7eb}
+html.dark h2{border-color:#30363d}
+p{margin:9px 0}
+.lede{color:#4b5563}
+html.dark .lede{color:#9ca3af}
+.bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;font-weight:500;margin-bottom:14px;align-items:center}
+button{font:inherit;font-size:12px;padding:7px 13px;border-radius:999px;border:1px solid #d1d5db;background:#f9fafb;color:#111827;cursor:pointer}
+html.dark button{background:#21262d;border-color:#30363d;color:#e6edf3}
+.ov{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#b45309;font-weight:500}
+html.dark .ov{color:#fcd34d}
+table{width:100%;border-collapse:collapse;margin:11px 0;font-size:13px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:#6b7280;font-weight:500;border-bottom:1px solid #d1d5db;padding:6px 8px}
+td{border-bottom:1px solid #e5e7eb;padding:6px 8px;vertical-align:top}
+html.dark td{border-color:#21262d}html.dark th{border-color:#30363d}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:#f3f4f6;padding:1px 5px;border-radius:4px}
+html.dark code{background:#21262d}
+pre{background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:12px 14px;overflow-x:auto}
+html.dark pre{background:#161b22;border-color:#30363d}
+pre code{background:none;padding:0;font-size:11.5px;line-height:1.55;white-space:pre}
+ul,ol{padding-left:22px;margin:9px 0}
+li{margin:5px 0}
+.rule{font-size:13px;border-left:3px solid #2f5bff;padding-left:11px;color:#4b5563;margin:11px 0}
+html.dark .rule{color:#9ca3af}
+.bad{border:1px solid #e5e7eb;border-left:3px solid #dc2626;border-radius:0 10px 10px 0;padding:11px 15px;margin:14px 0;background:#fef7f7}
+html.dark .bad{background:#1c1416;border-color:#30363d;border-left-color:#dc2626}
+.foot{margin-top:32px;padding-top:16px;border-top:1px solid #e5e7eb;font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="bar"><span>Glass OS - errata, overrides earlier files</span><span><button id="mode">Dark / light</button><button id="dl">Save a copy</button></span></div>
+
+<h1>Errata and close-out</h1>
+<p class="lede">Ten defects found on review, three of them cross-file contradictions. Each entry names the file and section it overrides. Apply these and the written set is consistent.</p>
+
+<div class="bad"><b>The three that matter.</b> E1 (units), E2 (alpha ladder), E3 (screenSize) contradict earlier text and would each cost real time. Read them even if you skip the rest.</div>
+
+<h2>E1 - Units: px for stock keys, dp only in design <span class="ov">overrides guide 3.3, part 3 T3</span></h2>
+<p>Stock resource dimens are <strong>px</strong> at the 3x base. The earlier examples wrote <code>28dp</code> for stock keys, which scales wrong.</p>
+<p>The clean split:</p>
+<ul>
+<li><strong>Design sheet:</strong> dp. You think and measure in dp.</li>
+<li><strong>Export and XML:</strong> px, converted at 3x. 12 dp = 36 px, 16 = 48, 22 = 66, 28 = 84.</li>
+<li>Round up to even px. Never write <code>dp</code> on a stock dimen key.</li>
+</ul>
+<pre><code>&lt;!-- wrong --&gt;
+&lt;dimen name="notification_item_radius"&gt;16dp&lt;/dimen&gt;
+&lt;!-- right --&gt;
+&lt;dimen name="notification_item_radius"&gt;48px&lt;/dimen&gt;
+&lt;dimen name="status_bar_height"&gt;96px&lt;/dimen&gt;</code></pre>
+<p class="rule">Custom keys you invent may take dp and the engine will honour it, but keep one convention per file: px. Mixed units in one file is how a shade ends up 3x too tall.</p>
+
+<h2>E2 - The alpha ladder is a floor, not a ceiling <span class="ov">overrides guide 1.3 vs 4.4</span></h2>
+<p>The ladder tops out at a6 = 0.55 light / 0.07 white + 55% tint dark, but Phase 4.4 demands 0.68 light and 0.12 dark for Control Center. That is not a contradiction if the ladder is read correctly.</p>
+<ul>
+<li><strong>a1 to a6 are surface tiers, not the maximum.</strong> a6 is the heaviest standard tier.</li>
+<li>Two surfaces legitimately exceed a6 and are named <strong>a6+</strong>: the Control Center sheet (0.68 / 0.12) and the folder plate (0.62 / 0.10).</li>
+<li>Nothing else may exceed a6. If a third surface needs more, the wallpaper zone is wrong, not the token.</li>
+</ul>
+
+<h2>E3 - screenSize takes resolutions, not wallpaper sizes <span class="ov">overrides guide 3.2</span></h2>
+<p>The example listed <code>1440x3200</code>, which is a wallpaper dimension. Screen resolutions only, and only ones you tested:</p>
+<pre><code>&lt;screenSize&gt;1080x2400,1200x2670&lt;/screenSize&gt;</code></pre>
+<p>Adding 1440x3200 makes the store serve the theme to devices it was never checked on.</p>
+
+<h2>E4 - icon_upon is a fourth fallback <span class="ov">extends guide 7.3</span></h2>
+<p>The mask trio is incomplete. Ship four:</p>
+<table><tr><th>File</th><th>Purpose</th></tr>
+<tr><td>icon_background.png</td><td>plate behind unthemed apps</td></tr>
+<tr><td>icon_mask.png</td><td>squircle mask for raw icons</td></tr>
+<tr><td>icon_border.png</td><td>rim overlay</td></tr>
+<tr><td>icon_upon.png</td><td>foreground overlay drawn on top, carries the glass sheen across all icons</td></tr></table>
+<p>Without <code>icon_upon</code> the fallbacks look flat next to your own icons.</p>
+
+<h2>E5 - theme_values-night.xml is unverified <span class="ov">flags part 3 T3</span></h2>
+<p>The <code>-night</code> suffix is the common convention but not guaranteed on your build. Confirm before relying on it: unpack a reference theme that has a dark skin and list the module folder.</p>
+<pre><code>ls com.android.systemui | findstr /i night</code></pre>
+<p>If no night file exists there, the dark skin is delivered through separate drawables only, and colour keys fall back to the light values. Adjust by shipping dark drawables and keeping colour keys neutral enough for both.</p>
+
+<h2>E6 - uiVersion table <span class="ov">extends guide 3.2</span></h2>
+<table><tr><th>Engine</th><th>uiVersion</th></tr>
+<tr><td>MIUI 12.5 - 14</td><td>1 - 2</td></tr>
+<tr><td>HyperOS 1 - 3</td><td>3</td></tr>
+<tr><td>HyperOS 4+</td><td>4 <em>(verify - report on your build)</em></td></tr></table>
+<p>Rule: match the ROM, never exceed it. A higher value than the engine supports fails to apply at all; lower applies partially, which is the better failure.</p>
+
+<h2>E7 - Three missing specs</h2>
+<table><tr><th>Asset</th><th>Spec</th></tr>
+<tr><td>digits/dim.png</td><td>AOD dim variant of each digit, 150 x 180, 55% white - the engine swaps to it on AOD</td></tr>
+<tr><td>lockscreen/preview.png</td><td>540 x 1200, still of the layout, shown in the theme list</td></tr>
+<tr><td>wallpaper/preview_wallpaper_1..4.png</td><td>1080 x 1920, four crops of the wallpaper, required for the wallpaper module</td></tr>
+</table>
+
+<h2>E8 - How assets enter the project</h2>
+<p>The tree is a real folder on disk. Two ways in, both fine:</p>
+<ol>
+<li>Copy files into the project folder in Explorer or Finder, then refresh the editor's tree.</li>
+<li>Use the part editor's asset picker, which copies and renames for you.</li>
+</ol>
+<p class="rule">Files dropped in must match the bucket path exactly, <code>res/drawable-xxhdpi</code>, or the tree will not show them. A file that does not appear is in the wrong folder, not mis-named.</p>
+
+<h2>E9 - components uses short names, folders use packages</h2>
+<p>In <code>description.xml</code>, list <code>home</code>, not <code>com.miui.home</code>. The folder stays the package name. Do not add <code>thememanager</code> - the store module is not declarable.</p>
+
+<h2>E10 - Build order</h2>
+<p>Export first, then sign the exported file. Signing an already-packed MTZ is what the sign step expects; signing before export leaves the output unsigned and it half-applies.</p>
+
+<h2>E11 - Upscaling the wallpapers</h2>
+<p>The generator caps at 864 x 1536. Two clean routes to 1440 x 3200:</p>
+<ul>
+<li><strong>Editor or Photoshop:</strong> Image size to 1440 wide, bicubic smoother, then add 1.5% grain to restore texture. Blur-heavy art survives this easily.</li>
+<li><strong>ImageMagick:</strong> <code>magick in.png -resize 1440x -filter Lanczos -attenuate 0.015 +noise Gaussian out.png</code></li>
+</ul>
+<p class="rule">Never upscale an icon or a panel this way - only wallpapers, which have no hard edges to lose.</p>
+
+<h2>E12 - What is genuinely left</h2>
+<table><tr><th>Item</th><th>Owner</th></tr>
+<tr><td>Wallpapers at 1440 x 3200</td><td>you, with E11</td></tr>
+<tr><td>Icon set built from the plate</td><td>you, part 4 U1</td></tr>
+<tr><td>Your build's key names</td><td>part 3 T2</td></tr>
+<tr><td>Blur switch present or not</td><td>grep <code>blur</code> in theme_values</td></tr>
+<tr><td>Soft Light Glass on your device</td><td>Settings - Display</td></tr>
+<tr><td>Upload caps</td><td>the submission form</td></tr>
+<tr><td>Next Themes update</td><td>MTZ Studio compatibility notes</td></tr>
+</table>
+
+<div class="foot">Errata - apply in order, then the set is consistent. Six files total. <a href="#top">Back to top</a></div>
+
+<script>
+(function(){
+  if(localStorage.getItem('ge_dark')==='1'){document.documentElement.classList.add('dark')}
+  document.getElementById('mode').onclick=function(){document.documentElement.classList.toggle('dark');localStorage.setItem('ge_dark',document.documentElement.classList.contains('dark')?'1':'0')};
+  document.getElementById('dl').onclick=function(){var h='<!doctype html>\n'+document.documentElement.outerHTML;var a=document.createElement('a'),b=new Blob([h],{type:'text/html'}),u=URL.createObjectURL(b);a.href=u;a.download='glass-os-errata.html';a.click();URL.revokeObjectURL(u)};
+})();
+</script>
+</body>
+</html>

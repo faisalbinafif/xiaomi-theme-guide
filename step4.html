@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glass OS - part 4: scale, recovery, commercial</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.62;color:#111827;background:#fff;max-width:820px;margin:0 auto;padding:24px 20px 80px}
+html.dark body{background:#0d1117;color:#e6edf3}
+h1{font-size:29px;margin:8px 0 4px;letter-spacing:-.02em}
+h2{font-size:19px;margin:34px 0 8px;padding-top:15px;border-top:1px solid #e5e7eb}
+html.dark h2{border-color:#30363d}
+h3{font-size:15px;margin:20px 0 6px}
+p{margin:9px 0}
+.lede{color:#4b5563}
+html.dark .lede{color:#9ca3af}
+.goal{font-size:13px;color:#4b5563;background:#f3f4f6;border-left:3px solid #2f5bff;padding:7px 11px;border-radius:0 6px 6px 0}
+html.dark .goal{background:#161b22;color:#9ca3af}
+.bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;font-weight:500;margin-bottom:14px;align-items:center}
+button{font:inherit;font-size:12px;padding:7px 13px;border-radius:999px;border:1px solid #d1d5db;background:#f9fafb;color:#111827;cursor:pointer}
+html.dark button{background:#21262d;border-color:#30363d;color:#e6edf3}
+.toc{border:1px solid #e5e7eb;border-radius:12px;padding:12px 16px;margin:16px 0;background:#f9fafb;font-size:13.5px}
+html.dark .toc{background:#161b22;border-color:#30363d}
+.toc ol{margin:0;padding-left:20px}
+a{color:#2f5bff}
+html.dark a{color:#9cb4ff}
+.warn{border:1px solid #e5e7eb;border-left:3px solid #dc2626;border-radius:0 10px 10px 0;padding:11px 15px;margin:16px 0;background:#fef7f7}
+html.dark .warn{background:#1c1416;border-color:#30363d;border-left-color:#dc2626}
+table{width:100%;border-collapse:collapse;margin:11px 0;font-size:13px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:#6b7280;font-weight:500;border-bottom:1px solid #d1d5db;padding:6px 8px}
+td{border-bottom:1px solid #e5e7eb;padding:6px 8px;vertical-align:top}
+html.dark td{border-color:#21262d}html.dark th{border-color:#30363d}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:#f3f4f6;padding:1px 5px;border-radius:4px}
+html.dark code{background:#21262d}
+pre{background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:12px 14px;overflow-x:auto}
+html.dark pre{background:#161b22;border-color:#30363d}
+pre code{background:none;padding:0;font-size:11.5px;line-height:1.55;white-space:pre}
+ul,ol{padding-left:22px;margin:9px 0}
+li{margin:5px 0}
+.rule{font-size:13px;border-left:3px solid #2f5bff;padding-left:11px;color:#4b5563;margin:11px 0}
+html.dark .rule{color:#9ca3af}
+.tag{font-size:10px;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:4px;background:#fef3c7;color:#92400e;font-weight:500}
+html.dark .tag{background:#3a2d10;color:#fcd34d}
+.foot{margin-top:34px;padding-top:16px;border-top:1px solid #e5e7eb;font-size:12.5px}
+</style>
+</head>
+<body id="top">
+<div class="bar"><span>Glass OS - part 4</span><span><button id="mode">Dark / light</button><button id="dl">Save a copy</button></span></div>
+
+<h1>Part 4 - the final ground</h1>
+<p class="lede">Scale without hand-drawing, DPI, long-theme performance, wallpaper depth, real bootloops, fast adb apply, store rules, legality, translations, monetisation, and a copy-paste project tree. If something is missing after this, it is a Xiaomi release, not a gap.</p>
+
+<div class="toc"><strong>Contents</strong>
+<ol>
+<li><a href="#u1">U1 - Icon pipeline at scale</a></li>
+<li><a href="#u2">U2 - Icon template spec</a></li>
+<li><a href="#u3">U3 - DPI, px versus dp, small screens</a></li>
+<li><a href="#u4">U4 - Long theme performance</a></li>
+<li><a href="#u5">U5 - Depth layer, exactly</a></li>
+<li><a href="#u6">U6 - Depth effect versus the depth layer</a></li>
+<li><a href="#u7">U7 - Real bootloops</a></li>
+<li><a href="#u8">U8 - Fast apply from the PC</a></li>
+<li><a href="#u9">U9 - Store rules</a></li>
+<li><a href="#u10">U10 - Legality, in detail</a></li>
+<li><a href="#u11">U11 - Translations</a></li>
+<li><a href="#u12">U12 - Monetisation and support</a></li>
+<li><a href="#u13">U13 - Starter tree</a></li>
+</ol></div>
+
+<div class="warn"><b>Two corrections to earlier files.</b> Main guide Phase 7 says draw every icon - for 200 apps that is a week. U1 replaces it with a five-artboard batch. And U3 fixes the px/dp confusion in the value examples: stock resource dimens are px, not dp.</div>
+
+<h2 id="u1">U1 - Icon pipeline at scale</h2>
+<p class="goal">200 icons in 3 h instead of 3 days.</p>
+<ol>
+<li><strong>Five master artboards</strong>, not 200 files: neutral, blue, green, amber, red. 192 x 192 each, plate plus rim plus glow, empty glyph slot.</li>
+<li><strong>Pull the glyph</strong> from the app's APK or a licensed pack:
+<pre><code>adb shell pm path com.android.chrome
+adb pull &lt;path&gt; chrome.apk
+# extract the launcher drawable with apktool or aapt2, take the largest mipmap</code></pre></li>
+<li><strong>Place the glyph</strong> in the slot at 96 x 96, hue-mapped to the nearest artboard.</li>
+<li><strong>Batch export</strong>:
+<pre><code>magick mogrify -format png -resize 192x192 -background none -gravity center -extent 192x192 out/*.png</code></pre></li>
+<li><strong>Rename to packages</strong> from a CSV map (<code>app name,package</code>):
+<pre><code>while IFS=, read -r n p; do mv "out/$n.png" "out/$p.png"; done &lt; map.csv</code></pre></li>
+</ol>
+<p class="rule">Glyphs from APKs are the apps' own marks - fine for personal use, credit on publish. Trace the 30 most visible by hand to lift the set from adequate to good.</p>
+
+<h2 id="u2">U2 - Icon template spec</h2>
+<table><tr><th>Layer</th><th>Spec</th></tr>
+<tr><td>Canvas</td><td>192 x 192 transparent</td></tr>
+<tr><td>Mask</td><td>squircle, 44% radius, clips everything</td></tr>
+<tr><td>Plate</td><td>135deg white .62 to .28 (light) / .14 to .06 (dark)</td></tr>
+<tr><td>Inner glow</td><td>40 px white 18%, top edge</td></tr>
+<tr><td>Rim</td><td>2 px top-left .9, bottom-right .3, inside mask</td></tr>
+<tr><td>Glyph</td><td>96 x 96 centered, 8% safe inset</td></tr>
+<tr><td>Shadow</td><td>0 / 6 / 18 rgba(20,30,60,.18) outside mask</td></tr>
+<tr><td>Export</td><td>PNG-32</td></tr></table>
+<p>Two-layer icons: plate as layer 1, glyph as layer 2. Every glyph then sits on one plate, which gives the set instant consistency.</p>
+
+<h2 id="u3">U3 - DPI, px versus dp, small screens</h2>
+<p><span class="tag">verify</span> Stock dimens are <strong>px</strong> at the xxhdpi base - <code>96px</code>, not <code>96dp</code>. A dp value on a stock key is a silent scaling bug.</p>
+<table><tr><th>Bucket</th><th>Scale</th><th>Note</th></tr>
+<tr><td>drawable-xxhdpi</td><td>3x</td><td>only export target</td></tr>
+<tr><td>drawable-xxxhdpi</td><td>4x</td><td>tablets, 4x panels</td></tr>
+<tr><td>drawable-xhdpi</td><td>2x</td><td>old low-DPI</td></tr></table>
+<p>Small-screen pass: <code>adb shell wm density 420</code>, test shade, tiles, Settings rows, then <code>adb shell wm density reset</code>. Icons at 192 scale down fine; panels with narrow stretch regions tear - widen them.</p>
+
+<h2 id="u4">U4 - Long theme performance</h2>
+<ul>
+<li>PNG-8 everything without alpha gradients: AOD, dividers, tracks, flat tints.</li>
+<li>Reuse one card PNG across modules instead of 20 near-identical ones.</li>
+<li>Under 40 MB for v1; over 100 MB installs crawl on low-RAM phones.</li>
+<li>No PNG over 4000 px on a side.</li>
+<li>Cap animations at 40 frames, 30 fps.</li>
+<li>Measure: cold boot within 1 s of stock, shade 20x with no stutter. Regress either and trim before adding features.</li>
+</ul>
+
+<h2 id="u5">U5 - Depth layer, exactly</h2>
+<ol>
+<li><strong>Cut-out subject</strong>: mask the subject on transparent, 1080 x 2400, above the clock at 100% with 12 px feather. Best result.</li>
+<li><strong>Radial mask</strong>: duplicate wallpaper, soft radial on the subject, 25%, above the card.</li>
+<li><strong>Shadow pass</strong>: black 30% blur 40, offset 0 / 12, under the card only.</li>
+</ol>
+<p class="rule">Never let the depth layer cross text without a scrim behind it - that is what turns depth into unreadable.</p>
+
+<h2 id="u6">U6 - Depth effect versus the depth layer</h2>
+<p>The <em>system</em> depth effect is Settings - Always-on display and lock screen - Depth effect; it moves the subject behind the clock itself. Your <em>theme</em> layer is baked into MAML and always ships.</p>
+<ul>
+<li>Both on: reduce the baked layer to 15%.</li>
+<li>System off, theme on: your layer carries it.</li>
+<li>Say so in <code>designerInfo</code>.</li>
+</ul>
+
+<h2 id="u7">U7 - Real bootloops</h2>
+<ol>
+<li>Wait 2 min - first boot after a theme change is slow.</li>
+<li>Force reboot: Power 12 s.</li>
+<li>Safe mode: hold Volume Down through boot, apply a stock theme.</li>
+<li>Reachable but broken: <code>adb shell pm clear com.android.thememanager</code>.</li>
+<li>Recovery: wipe cache partition only.</li>
+<li>Factory reset without formatting internal storage, so theme files survive.</li>
+</ol>
+<p class="rule">Bisect, do not guess: delete half the modules, rebuild, install. If it boots, the fault is in the half you removed. Four rounds localises it.</p>
+
+<h2 id="u8">U8 - Fast apply from the PC</h2>
+<pre><code>adb push output\GlassOS_v0.4.mtz /sdcard/Download/
+adb shell am start -a android.intent.action.VIEW \
+  -d file:///sdcard/Download/GlassOS_v0.4.mtz \
+  -t application/vnd.miui.theme
+adb logcat -c &amp;&amp; adb logcat | findstr /i "theme NinePatch MamlParser"</code></pre>
+<p>If the VIEW intent opens nothing, the entry point is gone on your build - use the Shizuku route and leave the file in Downloads for it.</p>
+
+<h2 id="u9">U9 - Store rules</h2>
+<ul>
+<li>No brand names in the title.</li>
+<li>Previews must match the build - no mockups.</li>
+<li>Declare both skins if you declare both.</li>
+<li>Declare every third-party asset and licence.</li>
+<li>One theme per listing.</li>
+<li>No external links in previews; support address goes in the field.</li>
+<li>Re-uploads need a higher <code>version</code>.</li>
+<li>Paid listings need tax details and support address before payout.</li>
+</ul>
+
+<h2 id="u10">U10 - Legality, in detail</h2>
+<table><tr><th>Asset</th><th>Status</th></tr>
+<tr><td>Your own art</td><td>yours</td></tr>
+<tr><td>Xiaomi stock art</td><td>tolerated, Xiaomi holds the licence - credit, prefer originals</td></tr>
+<tr><td>App glyphs from APKs</td><td>the apps' marks, normal practice, name the apps</td></tr>
+<tr><td>OFL / Apache fonts</td><td>redistributable, include the licence, name the font</td></tr>
+<tr><td>CC0 sounds</td><td>free, keep the source URL in CREDITS.txt</td></tr>
+<tr><td>CC-BY</td><td>allowed with credit</td></tr>
+<tr><td>CC-BY-SA</td><td>viral - whole theme inherits share-alike, declare it</td></tr>
+<tr><td>SF Pro, One UI art</td><td>not redistributable as-is</td></tr>
+<tr><td>Someone else's MAML</td><td>credit, "inspired by" unless rebuilt</td></tr>
+</table>
+<p>Keep <code>CREDITS.txt</code> from the first asset: filename, source, licence, author.</p>
+
+<h2 id="u11">U11 - Translations</h2>
+<ul>
+<li><code>title-cn</code> and <code>designerInfo-cn</code> are required for the China store - Simplified Chinese.</li>
+<li>Add other locales only if accurate.</li>
+<li>Keep <code>designerInfo</code> under 120 chars.</li>
+<li>Test Arabic and Hebrew for RTL even with no translation - the system language still flips your layout.</li>
+</ul>
+
+<h2 id="u12">U12 - Monetisation and support</h2>
+<ul>
+<li>Free builds reach reviewers; charge once the set is large.</li>
+<li>Paid means answering within 72 h and publishing a FAQ.</li>
+<li>Version paid updates with visible changes.</li>
+<li>Most reports are an outdated Themes app or stale cache - <em>Settings - Apps - Themes - Storage - Clear cache</em> solves a third before you touch a file.</li>
+<li>Ask for OS version, Themes version, a screenshot; reproduce first.</li>
+</ul>
+
+<h2 id="u13">U13 - Starter tree</h2>
+<pre><code>GlassOS/
+  _master/
+    wallpaper/ glass/ icons/ fonts/ sounds/ boot/ preview/
+    CONFIRMED_KEYS.txt  CREDITS.txt  BUILD.md  CHANGELOG.md  map.csv
+  theme/
+    description.xml
+    wallpaper/ lockscreen/ icons/ fonts/ boots/ audio/ preview/
+    com.android.systemui/ com.android.settings/ com.miui.home/
+    com.android.contacts/ com.android.mms/ com.android.incallui/
+    com.android.deskclock/ com.miui.securitycenter/ com.miui.gallery/
+    com.android.thememanager/
+  output/
+  .gitignore</code></pre>
+<pre><code># .gitignore
+_master/*.psd
+_master/wallpaper
+output/
+*.mtz
+*.bak</code></pre>
+
+<div class="foot">Glass OS part 4 - closes the set: main guide, supplement, part 3, this one. <a href="#top">Back to top</a></div>
+
+<script>
+(function(){
+  if(localStorage.getItem('gp4_dark')==='1'){document.documentElement.classList.add('dark')}
+  document.getElementById('mode').onclick=function(){document.documentElement.classList.toggle('dark');localStorage.setItem('gp4_dark',document.documentElement.classList.contains('dark')?'1':'0')};
+  document.getElementById('dl').onclick=function(){var h='<!doctype html>\n'+document.documentElement.outerHTML;var a=document.createElement('a'),b=new Blob([h],{type:'text/html'}),u=URL.createObjectURL(b);a.href=u;a.download='glass-os-part4.html';a.click();URL.revokeObjectURL(u)};
+})();
+</script>
+</body>
+</html>

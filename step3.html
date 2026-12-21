@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glass OS - part 3: editor tour, resource names, survivability, release</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.62;color:#111827;background:#fff;max-width:820px;margin:0 auto;padding:24px 20px 80px}
+html.dark body{background:#0d1117;color:#e6edf3}
+h1{font-size:29px;margin:8px 0 4px;letter-spacing:-.02em}
+h2{font-size:19px;margin:34px 0 8px;padding-top:15px;border-top:1px solid #e5e7eb}
+html.dark h2{border-color:#30363d}
+h3{font-size:15px;margin:20px 0 6px}
+p{margin:9px 0}
+.lede{color:#4b5563}
+html.dark .lede{color:#9ca3af}
+.goal{font-size:13px;color:#4b5563;background:#f3f4f6;border-left:3px solid #2f5bff;padding:7px 11px;border-radius:0 6px 6px 0}
+html.dark .goal{background:#161b22;color:#9ca3af}
+.bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;font-weight:500;margin-bottom:14px;align-items:center}
+button{font:inherit;font-size:12px;padding:7px 13px;border-radius:999px;border:1px solid #d1d5db;background:#f9fafb;color:#111827;cursor:pointer}
+html.dark button{background:#21262d;border-color:#30363d;color:#e6edf3}
+.toc{border:1px solid #e5e7eb;border-radius:12px;padding:12px 16px;margin:16px 0;background:#f9fafb;font-size:13.5px}
+html.dark .toc{background:#161b22;border-color:#30363d}
+.toc ol{margin:0;padding-left:20px}
+a{color:#2f5bff}
+html.dark a{color:#9cb4ff}
+.warn{border:1px solid #e5e7eb;border-left:3px solid #dc2626;border-radius:0 10px 10px 0;padding:11px 15px;margin:16px 0;background:#fef7f7}
+html.dark .warn{background:#1c1416;border-color:#30363d;border-left-color:#dc2626}
+table{width:100%;border-collapse:collapse;margin:11px 0;font-size:13px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:#6b7280;font-weight:500;border-bottom:1px solid #d1d5db;padding:6px 8px}
+td{border-bottom:1px solid #e5e7eb;padding:6px 8px;vertical-align:top}
+html.dark td{border-color:#21262d}html.dark th{border-color:#30363d}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:#f3f4f6;padding:1px 5px;border-radius:4px}
+html.dark code{background:#21262d}
+pre{background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:12px 14px;overflow-x:auto}
+html.dark pre{background:#161b22;border-color:#30363d}
+pre code{background:none;padding:0;font-size:11.5px;line-height:1.55;white-space:pre}
+ul,ol{padding-left:22px;margin:9px 0}
+li{margin:5px 0}
+.rule{font-size:13px;border-left:3px solid #2f5bff;padding-left:11px;color:#4b5563;margin:11px 0}
+html.dark .rule{color:#9ca3af}
+.dim{color:#6b7280}
+.tag{font-size:10px;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:4px;background:#fef3c7;color:#92400e;font-weight:500}
+html.dark .tag{background:#3a2d10;color:#fcd34d}
+.foot{margin-top:34px;padding-top:16px;border-top:1px solid #e5e7eb;font-size:12.5px}
+</style>
+</head>
+<body id="top">
+<div class="bar"><span>Glass OS - part 3</span><span><button id="mode">Dark / light</button><button id="dl">Save a copy</button></span></div>
+
+<h1>Part 3 - the remaining ground</h1>
+<p class="lede">Editor walkthrough, resource-name discovery, wallpaper survivability, widgets, HyperOS 4 changes, RTL, accessibility, version control, a reduced first release, submission specifics, and a pre-upload ritual. Read T1 and T12 first - they change how you should sequence the whole project.</p>
+
+<div class="toc"><strong>Contents</strong>
+<ol>
+<li><a href="#t1">T1 - Editor interface tour</a></li>
+<li><a href="#t2">T2 - Resource names, the real method</a></li>
+<li><a href="#t3">T3 - Full worked theme_values examples</a></li>
+<li><a href="#t4">T4 - Surviving any wallpaper the user picks</a></li>
+<li><a href="#t5">T5 - Widgets</a></li>
+<li><a href="#t6">T6 - Status bar icons are tinted</a></li>
+<li><a href="#t7">T7 - Screenshots and preview discipline</a></li>
+<li><a href="#t8">T8 - What HyperOS 3 and 4 broke</a></li>
+<li><a href="#t9">T9 - Building on top of system glass</a></li>
+<li><a href="#t10">T10 - RTL and accessibility</a></li>
+<li><a href="#t11">T11 - Git, build ritual, versioning</a></li>
+<li><a href="#t12">T12 - The reduced first release</a></li>
+<li><a href="#t13">T13 - Submission specifics</a></li>
+<li><a href="#t14">T14 - Pre-upload ritual</a></li>
+<li><a href="#t15">T15 - What is genuinely left open</a></li>
+</ol></div>
+
+<h2 id="t1">T1 - Editor interface tour</h2>
+<p class="goal">Know the tool before you fight it. 10 min read.</p>
+<p>The editor is a project-based app, not a paint program. You open or create a project, edit its parts in a left-hand tree, see a live device preview, then build and sign. Nothing is drawn inside it - it arranges files and writes the XML.</p>
+<table><tr><th>Area</th><th>What it does</th><th>What it does not</th></tr>
+<tr><td>Project list</td><td>New theme, new wallpaper, new font, new boot animation, new icons, open existing</td><td>Draw or edit pixels</td></tr>
+<tr><td>Left tree</td><td>Every module and file, grouped by part</td><td>Show files the engine will not read</td></tr>
+<tr><td>Part editor</td><td>Per-module fields: colors, dimens, drawables, nine-patch, MAML</td><td>Validate your design</td></tr>
+<tr><td>Preview pane</td><td>Renders from disk, device and skin selectable</td><td>Apply to a real phone</td></tr>
+<tr><td>Description tab</td><td>Metadata that lands in description.xml</td><td>Publish for you</td></tr>
+<tr><td>Build / Sign</td><td>Packs and signs to <code>/output</code></td><td>Compress your PNGs</td></tr>
+<tr><td>Publish</td><td>Upload to the store</td><td>Guarantee approval</td></tr>
+</table>
+<h3>Project types, and why they matter</h3>
+<p>You can create a theme, but you can also create an icons-only, wallpaper-only, font-only or boot-animation-only project. Build those separately first: they are small, they prove your pipeline, and they are what you will ship as v1 (T12).</p>
+<p class="rule">A change that does not appear in preview is a filename or folder problem, never an editor bug. Check the tree before you rebuild.</p>
+
+<h2 id="t2">T2 - Resource names, the real method</h2>
+<p class="goal">Stop guessing. 5 min.</p>
+<p>Filenames <em>are</em> the resource names. A theme overrides a system drawable by shipping a file with the identical name in the identical bucket. So you do not invent names - you list them.</p>
+<ol>
+<li>Unpack your reference theme (Phase 0.4) into a folder.</li>
+<li>List the bucket you need:
+<pre><code>ls com.android.systemui/res/drawable-xxhdpi
+# or on Windows
+dir /b com.android.systemui\res\drawable-xxhdpi</code></pre></li>
+<li>Filter to what you want to theme:
+<pre><code>ls | grep -iE "qs_|notification|statusbar"</code></pre></li>
+<li>Copy those filenames, keep them byte-identical, drop in your art.</li>
+<li>Repeat per module. The same listing gives you the value names, since <code>theme_values.xml</code> references them.</li>
+</ol>
+<p>To go deeper than a reference theme, pull a stock APK and dump it:</p>
+<pre><code>adb pull /system/priv-app/MIUISystemUI/MIUISystemUI.apk .
+aapt2 dump resources MIUISystemUI.apk | findstr /i "qs_" &gt; names.txt</code></pre>
+<p class="rule">A renamed file is a new resource nobody reads. <code>qs_wifi_on.png</code> must stay <code>qs_wifi_on.png</code>.</p>
+
+<h2 id="t3">T3 - Full worked theme_values examples</h2>
+<p class="goal">Realistic files to adapt, not six-line stubs.</p>
+<p><span class="tag">verify names</span> against your reference theme; the structure and value types are correct as written.</p>
+<h3>3.1 com.android.systemui/theme_values.xml</h3>
+<pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;resources&gt;
+  &lt;!-- status bar --&gt;
+  &lt;color name="status_bar_text_color"&gt;#F2F5FA&lt;/color&gt;
+  &lt;color name="status_bar_icon_tint"&gt;#F2F5FA&lt;/color&gt;
+  &lt;dimen name="status_bar_height"&gt;96px&lt;/dimen&gt;
+  &lt;drawable name="statusbar_background"&gt;statusbar_background.9.png&lt;/drawable&gt;
+
+  &lt;!-- shade --&gt;
+  &lt;drawable name="notification_panel_bg"&gt;notification_panel_bg_light.9.png&lt;/drawable&gt;
+  &lt;drawable name="notification_item_bg"&gt;notification_item_bg_default_light.9.png&lt;/drawable&gt;
+  &lt;drawable name="notification_item_bg_pressed"&gt;notification_item_bg_pressed_light.9.png&lt;/drawable&gt;
+  &lt;color name="notification_title_color"&gt;#0B1220&lt;/color&gt;
+  &lt;color name="notification_text_color"&gt;#45506B&lt;/color&gt;
+  &lt;dimen name="notification_item_radius"&gt;16dp&lt;/dimen&gt;
+
+  &lt;!-- quick settings --&gt;
+  &lt;drawable name="qs_tile_bg_off"&gt;qs_tile_off_light.png&lt;/drawable&gt;
+  &lt;drawable name="qs_tile_bg_on"&gt;qs_tile_on_light.png&lt;/drawable&gt;
+  &lt;color name="qs_tile_label_color"&gt;#45506B&lt;/color&gt;
+  &lt;color name="qs_tile_label_color_active"&gt;#2F5BFF&lt;/color&gt;
+  &lt;dimen name="qs_tile_radius"&gt;22dp&lt;/dimen&gt;
+
+  &lt;!-- control center --&gt;
+  &lt;drawable name="cc_panel_bg"&gt;cc_sheet_bg_light.9.png&lt;/drawable&gt;
+  &lt;color name="cc_slider_active"&gt;#2F5BFF&lt;/color&gt;
+  &lt;color name="cc_slider_inactive"&gt;#33FFFFFF&lt;/color&gt;
+  &lt;bool name="cc_blur"&gt;true&lt;/bool&gt;
+
+  &lt;!-- volume, power, recents --&gt;
+  &lt;drawable name="volume_panel_bg"&gt;volume_panel_light.9.png&lt;/drawable&gt;
+  &lt;drawable name="power_menu_bg"&gt;power_menu_bg_light.9.png&lt;/drawable&gt;
+  &lt;dimen name="recents_card_radius"&gt;24dp&lt;/dimen&gt;
+&lt;/resources&gt;</code></pre>
+<p>Mirror the whole file as <code>theme_values-night.xml</code> for the dark skin and swap every value: text <code>#F2F5FA</code>, muted <code>#A8B2C4</code>, accent <code>#9CB4FF</code>, fill <code>#12FFFFFF</code>, and every drawable to its <code>_dark</code> twin.</p>
+
+<h3>3.2 com.android.settings/theme_values.xml</h3>
+<pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;resources&gt;
+  &lt;drawable name="settings_bg"&gt;settings_bg_light.9.png&lt;/drawable&gt;
+  &lt;drawable name="settings_card_bg"&gt;settings_card_light.9.png&lt;/drawable&gt;
+  &lt;color name="settings_title_color"&gt;#0B1220&lt;/color&gt;
+  &lt;color name="settings_summary_color"&gt;#45506B&lt;/color&gt;
+  &lt;color name="settings_divider_color"&gt;#1A0B1220&lt;/color&gt;
+  &lt;color name="switch_track_off"&gt;#1A0B1220&lt;/color&gt;
+  &lt;color name="switch_track_on"&gt;#4D2F5BFF&lt;/color&gt;
+  &lt;dimen name="settings_card_radius"&gt;16dp&lt;/dimen&gt;
+&lt;/resources&gt;</code></pre>
+
+<h2 id="t4">T4 - Surviving any wallpaper the user picks</h2>
+<p class="goal">Your theme is not used on your wallpaper. Time 1 h, and it decides your rating.</p>
+<p>Two failure modes: light glass over a white photo (text disappears), dark glass over a dark photo (everything mushes). Both are fixed inside the assets, never by asking the user to change wallpaper.</p>
+<h3>4.1 The scrim floor</h3>
+<p>Every panel carries a minimum baked scrim so a worst-case backdrop still yields contrast:</p>
+<table><tr><th>Surface</th><th>Light scrim floor</th><th>Dark scrim floor</th></tr>
+<tr><td>Shade</td><td>18% #FFFFFF</td><td>28% #000000</td></tr>
+<tr><td>Control Center</td><td>26%</td><td>34%</td></tr>
+<tr><td>Dialogs, sheets</td><td>30%</td><td>38%</td></tr>
+<tr><td>Cards in apps</td><td>14%</td><td>18%</td></tr></table>
+<p>These floors sit under the fill and above the blur crop. They are what makes the theme wallpaper-proof.</p>
+<h3>4.2 The ten-wallpaper test</h3>
+<ol>
+<li>Save ten wallpapers: pure white, pure black, high-contrast text photo, busy pattern, pale pastel, deep night shot, saturated neon, skin-tone portrait, forest green, city at night.</li>
+<li>Apply each and open the shade, Control Center, Settings, and a dialog.</li>
+<li>Score each surface pass or fail on: title readable, body readable, icon visible, panel edge visible.</li>
+<li>Any fail raises that surface's scrim floor by 8 points and re-tests. Repeat until ten of ten pass.</li>
+</ol>
+<p class="rule">Never ship a surface that passes on fewer than nine wallpapers. Ten is the target; nine is the floor.</p>
+<h3>4.3 Third-party wallpapers</h3>
+<p>Assume the worst: a user will set a meme. If your shade only works on gradients, the scrim is too thin - this is exactly the failure that produces one-star "text invisible" reviews.</p>
+
+<h2 id="t5">T5 - Widgets</h2>
+<p>Clock widgets are MAML too: a 2x4 and a 2x2 layout plus a preview, under the widget part of the project. Keep them boring - one glass card, big time, small date, 24 dp radius, a4 fill, rim top only. Widgets render on the launcher over wallpaper, so they need the same scrim floor as a card (T4).</p>
+<ul>
+<li>Export at 2x the grid cell size; the launcher scales down.</li>
+<li>Text must survive 200% font scale - use a taller card than the content needs.</li>
+<li>No shadows on widget text; the launcher composites them badly.</li>
+<li>Ship a preview image per widget or the picker shows an empty box.</li>
+</ul>
+
+<h2 id="t6">T6 - Status bar icons are tinted</h2>
+<p>Small status bar icons (wifi, signal, battery) are alpha masks tinted by the system at runtime. A coloured PNG renders monochrome. So:</p>
+<ul>
+<li>Export them as solid white on transparent with clean alpha - colour is wasted.</li>
+<li>Control the colour through <code>status_bar_icon_tint</code>, not the art.</li>
+<li>The battery and its fill are separate resources; theme both or neither.</li>
+<li>Colour only survives on things the system does not tint: QS tile glyphs, notification large icons, app icons.</li>
+</ul>
+
+<h2 id="t7">T7 - Screenshots and preview discipline</h2>
+<ul>
+<li>Shoot with the real status bar, then clean it: 9:41, full wifi, full battery, no carrier, no notification icons except one.</li>
+<li>Crop nothing that identifies the surface; keep the top 120 px so the shade reads as a shade.</li>
+<li>Shoot the same screen at the same scroll position in both skins so the pair compares cleanly.</li>
+<li>No device frames, no drop shadows on the image, no text overlays.</li>
+<li>Re-shoot after every visual change - a stale preview is a rejection.</li>
+</ul>
+
+<h2 id="t8">T8 - What HyperOS 3 and 4 broke</h2>
+<p><span class="tag">reported, verify on your build</span></p>
+<table><tr><th>Change</th><th>Consequence</th><th>Workaround</th></tr>
+<tr><td>Global Themes 3.0.6.8 removed local import</td><td>Classic installers fail</td><td>Shizuku route, or uninstall Themes updates</td></tr>
+<tr><td>Store hides HyperOS 2-era themes</td><td>Fewer references to learn from</td><td>Pull a current one; older ones apply partially</td></tr>
+<tr><td>Lock styling moved into the lock editor on 4</td><td>Your lockscreen clock may be overridden</td><td>Keep the card overlay-tolerant, ship clock variants</td></tr>
+<tr><td>Control Center rebuilds between majors</td><td>CC art stops applying</td><td>Re-map CC resources per major version</td></tr>
+<tr><td>Unsigned themes reset after hours</td><td>Constant reapply</td><td>Keep-theme, battery exclusion</td></tr>
+</table>
+<p>Practical rule: treat every major version as a new Control Center and lockscreen. Ship them last in the cycle, after everything else is stable.</p>
+
+<h2 id="t9">T9 - Building on top of system glass</h2>
+<p>Where Soft Light Glass is active the system already blurs and tints. Your baked blur then doubles.</p>
+<ul>
+<li>Cut baked blur from 28 px to 12 px on panels; keep 28 only for sheets.</li>
+<li>Drop fill alpha by 8 points on both skins.</li>
+<li>Keep the rim at full strength - the system does not add one, and it is what still sells the glass.</li>
+<li>Test with system glass on and off. Both must pass; neither may look like fog.</li>
+</ul>
+
+<h2 id="t10">T10 - RTL and accessibility</h2>
+<h3>RTL</h3>
+<ul>
+<li>Mirror asymmetric anchors in MAML: a left-aligned clock card becomes right-aligned in Arabic and Hebrew.</li>
+<li>Keep symmetric padding on anything that must not mirror - icons inside buttons, rim widths.</li>
+<li>Test with Arabic as system language for one full pass.</li>
+</ul>
+<h3>Accessibility</h3>
+<ul>
+<li>Minimum 4.5:1 for body text, 3:1 for icons and large text. The tokens in Phase 1 clear this; your scrim floors keep it true.</li>
+<li>Do not rely on colour alone for call accept and decline - the red and green look alike to deuteranopes. Differentiate by icon and position.</li>
+<li>Test 130% font scale and 200% display zoom. Nothing may clip or truncate.</li>
+<li>Glass over text is the main complaint driver for low-vision users. When in doubt, more scrim.</li>
+</ul>
+
+<h2 id="t11">T11 - Git, build ritual, versioning</h2>
+<pre><code>git init
+printf "_master/*.psd\noutput/\n*.mtz\n*.bak\n" &gt; .gitignore
+git add theme description.xml .gitignore
+git commit -m "skeleton"</code></pre>
+<ul>
+<li>Commit <code>theme/</code>, not the PSDs - binaries bloat history. Keep PSDs in a cloud folder with versioned filenames.</li>
+<li>One commit per finished surface, message naming it: <code>shade: scrim floor 18%</code>.</li>
+<li>Tag each build you install: <code>v0.4-shade</code>.</li>
+<li>Keep <code>CHANGELOG.md</code> from build one.</li>
+</ul>
+<h3>Versioning</h3>
+<p><code>version</code> is an integer that must rise with every install. Keep a <code>BUILD.md</code> with the integer, the date and what changed. The store rejects an unchanged value on re-upload.</p>
+
+<h2 id="t12">T12 - The reduced first release</h2>
+<p>System UI is where beginners drown. Ship a small v1 that works, then grow.</p>
+<table><tr><th>v1, 6-8 h</th><th>v2, +6 h</th><th>v3, +4 h</th></tr>
+<tr><td>Wallpapers both skins, icons with mask trio, lockscreen with card, AOD, previews</td><td>Status bar, shade, QS tiles, Control Center</td><td>Settings, launcher, app backgrounds, widgets, sounds, boot</td></tr></table>
+<p>Advantages: you learn the pipeline on forgiving modules, you get real feedback early, and if System UI fights you the theme still stands on its own. Many successful glass themes are icons plus wallpaper plus lockscreen and nothing else.</p>
+
+<h2 id="t13">T13 - Submission specifics</h2>
+<ul>
+<li>Submission lives in the editor's Publish tab, not a website.</li>
+<li>Accept the designer agreement once; it is per account and permanent.</li>
+<li>Paid themes need tax details and a support address before the first payout.</li>
+<li>Review notes field: name both skins, list every third-party asset and its licence, state the tested devices and OS versions. A specific note speeds review and prevents "mismatch" rejections.</li>
+<li>Respond to rejections with the fix described, not with a re-upload of the same build.</li>
+</ul>
+
+<h2 id="t14">T14 - Pre-upload ritual</h2>
+<ol>
+<li>Bump <code>version</code>, update <code>CHANGELOG.md</code>.</li>
+<li>Build, sign, install the exact signed file - not a debug build.</li>
+<li>Run the full 56-check QA list from the main guide.</li>
+<li>Run the ten-wallpaper test (T4).</li>
+<li>Confirm both skins, RTL pass, 200% zoom pass.</li>
+<li>Re-shoot all six previews from this build.</li>
+<li>Confirm <code>description.xml</code> components match shipped folders exactly.</li>
+<li>Check package size and that <code>CREDITS.txt</code> lists every borrowed asset.</li>
+<li>Confirm no stock or unlicensed art remains.</li>
+<li>Upload, then keep the signed MTZ archived with its version number.</li>
+</ol>
+
+<h2 id="t15">T15 - What is genuinely left open</h2>
+<p>After the three files, these are the only real unknowns. Each is per-device or per-release, so no guide can settle them:</p>
+<table><tr><th>Open item</th><th>How you settle it</th></tr>
+<tr><td>Your build's exact key and resource names</td><td>T2 - list them from a reference theme</td></tr>
+<tr><td>Whether your build has a blur switch</td><td>Search <code>theme_values.xml</code> for <code>blur</code>; if absent, rely on baked blur</td></tr>
+<tr><td>Whether your device has Soft Light Glass</td><td>Settings - Display, or Xiaomi's supported-device list</td></tr>
+<tr><td>Live store size and field caps</td><td>The upload form shows and enforces them</td></tr>
+<tr><td>Whether review accepts a MAML depth layer</td><td>Submit and read the note; adjust rather than guess</td></tr>
+<tr><td>What the next Themes update changes</td><td>Watch the compatibility notes in the MTZ Studio repo</td></tr>
+</table>
+<p>Official-ish references worth keeping open: the Theme Editor's own help, the <a href="https://github.com/GloriousApps/HyperOS-MTZ-Studio">MTZ Studio repo</a> for compatibility notes, and <a href="https://github.com/bdhay/MIUI-HyperOS-Theme-Editor">the editor link list</a> for current builds.</p>
+
+<div class="foot">Glass OS part 3 - the last file. <a href="#top">Back to top</a></div>
+
+<script>
+(function(){
+  if(localStorage.getItem('gp3_dark')==='1'){document.documentElement.classList.add('dark')}
+  document.getElementById('mode').onclick=function(){
+    document.documentElement.classList.toggle('dark');
+    localStorage.setItem('gp3_dark',document.documentElement.classList.contains('dark')?'1':'0');
+  };
+  document.getElementById('dl').onclick=function(){
+    var h='<!doctype html>\n'+document.documentElement.outerHTML;
+    var a=document.createElement('a'), b=new Blob([h],{type:'text/html'}), u=URL.createObjectURL(b);
+    a.href=u; a.download='glass-os-part3.html'; a.click(); URL.revokeObjectURL(u);
+  };
+})();
+</script>
+</body>
+</html>
